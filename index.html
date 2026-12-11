@@ -66,15 +66,16 @@ button.q:hover{box-shadow:2px 2px 0 var(--ink)}button.q.on{background:var(--acc)
 .mat input{width:100%;font:inherit;font-size:13px;padding:4px;text-align:right;font-variant-numeric:tabular-nums;border:2px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink)}
 .mat input.t{background:#ffe0ec}
 .srow{margin-top:12px;display:grid;gap:6px}
-.srow .ln{display:flex;gap:6px;align-items:center}
-.srow input.num{width:52px}
+.ln{display:flex;gap:6px;align-items:center}
+.srow input.num,.ln.main input.num{width:52px}
 .srow .ln .lab:first-of-type{min-width:52px}
-.srow .lab{font-size:13px;white-space:nowrap}
-.srow .ln input[type=range]{flex:1;min-width:40px;margin:0}
-.srow button.eye{width:30px;height:26px;padding:0;display:grid;place-items:center}.srow button.eye svg{width:18px;height:18px}
-.srow button.eye[aria-pressed=false]{opacity:.55}
+.ln .lab{font-size:13px;white-space:nowrap}
+.ln input[type=range]{flex:1;min-width:40px;margin:0}
+button.eye{width:30px;height:26px;padding:0;display:grid;place-items:center}button.eye svg{width:18px;height:18px}
+button.eye[aria-pressed=false]{opacity:.55}
 .srow .sw{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
 .srow button{padding:2px 8px;height:26px}
+.ln.main{margin:12px 0}
 input.num::-webkit-inner-spin-button,input.num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input.num{-moz-appearance:textfield;appearance:textfield;width:68px;font:inherit;font-size:13px;padding:2px 5px;text-align:right;font-variant-numeric:tabular-nums;border:2px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink)}
 .mat span{text-align:right;padding:2px 6px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
@@ -104,7 +105,7 @@ input.num{-moz-appearance:textfield;appearance:textfield;width:68px;font:inherit
  <div class="tip" hidden><p>The starting surface is a sphere, an ellipsoid (axes 1.4 × 1 × 0.75) or a bean (a bent ellipsoid), meshed from an icosphere; the level sets its resolution. Changing it keeps the control points.</p><p>Retriangulate evens out triangles stretched by the deformation, with about the same vertex count. Moving the level slider goes back to a plain icosphere.</p><p>Reset removes every control point. Every slider also has a field: type a value and press Enter.</p></div>
  <div class="field"><label for="baseSel">Initial shape <select id="baseSel"><option value="sphere">Sphere</option><option value="ellipsoid">Ellipsoid</option><option value="bean">Bean</option></select></label></div>
  <div class="field"><label for="lvl">Level <span class="nv"><output id="lvlO"></output> <input class="num" type="number" id="lvlN" min="0" max="7" step="1" aria-label="Icosphere level"></span></label><input type="range" id="lvl" min="0" max="7" step="1" value="5"></div>
- <div class="field"><label for="alpha">Alpha <input class="num" type="number" id="alphaN" min="0" max="1" step="0.01" aria-label="Alpha of the main shape" title="1 solid, 0 invisible"></label><input type="range" id="alpha" min="0" max="1" step="0.01" value="1"></div>
+ <div class="ln main"><span class="lab" title="Alpha: 1 solid, 0 invisible">alpha</span><input class="num" type="number" id="alphaN" min="0" max="1" step="0.01" aria-label="Alpha of the main shape" title="1 solid, 0 invisible"><input type="range" id="alpha" min="0" max="1" step="0.01" value="1" aria-label="Alpha of the main shape"><button class="eye" id="mainEye" aria-pressed="true" aria-label="Show the main shape" title="Show / hide"></button></div>
  <label class="ck"><input type="checkbox" id="edges" checked> show mesh edges</label>
  <div class="row"><button id="retri" title="Spread the vertices evenly over the deformed surface, about the same count">Retriangulate</button></div>
  <p class="note" id="retriN"></p>
@@ -209,7 +210,7 @@ function icosphere(level){
  Point i: rest centre c_i on the sphere, Gaussian weight w_i(x) = exp(-|x-c_i|²/2σ_i²),
  affine T_i(x) = t_i + R_i S_i (x - c_i) (t_i is the handle). The identity has the constant weight w0.
  v(x) = Σ w_i(x) log(T_i) x̃ / (w0 + Σ w_j(x)), and the deformation is the flow of v over unit time (RK4). */
-const S = { level: 5, base: 'sphere', alpha: null, bg: 0.1, sigma: 0.4, shapes: [], points: [] };
+const S = { level: 5, base: 'sphere', alpha: null, hideMain: false, bg: 0.1, sigma: 0.4, shapes: [], points: [] };
 /* initial shapes: a map B from the unit sphere (where the mesh is built and retriangulated) to the starting surface,
  with its inverse. Ellipsoid: axes 1.4 × 1 × 0.75. Bean: an ellipsoid bent around the z axis (radius RB), centred. */
 const RB = 1.7, BEAN = [1.55, 0.72, 0.7], BEAN_C = (() => { const th = BEAN[0]/RB; return RB - RB*(Math.sin(th)/th); })();
@@ -260,11 +261,11 @@ function warpPoint(F, steps, x, y, z, res, k, dir = 1){ // dir = -1 integrates b
 }
 
 /* ---------- undo ---------- */
-const snap = () => JSON.stringify({ base: S.base, alpha: S.alpha, bg: S.bg, shapes: S.shapes, points: S.points });
+const snap = () => JSON.stringify({ base: S.base, alpha: S.alpha, hideMain: S.hideMain, bg: S.bg, shapes: S.shapes, points: S.points });
 let hist = [], hi = -1;
 function commit(){ const s = snap(); if (hist[hi] === s) return; hist = hist.slice(0, hi+1); hist.push(s); if (hist.length > 200) hist.shift(); hi = hist.length-1; histBtns(); }
 function histBtns(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length-1; }
-function restore(s){ const d = JSON.parse(s); if ((d.base || 'sphere') !== S.base) setBase(d.base || 'sphere', false); S.alpha = Number.isFinite(d.alpha) ? d.alpha : null; S.bg = d.bg; S.shapes = d.shapes || []; S.points = d.points; syncUI(); syncShapes(); select(Math.min(sel, S.points.length-1)); dirty = true; }
+function restore(s){ const d = JSON.parse(s); if ((d.base || 'sphere') !== S.base) setBase(d.base || 'sphere', false); S.alpha = Number.isFinite(d.alpha) ? d.alpha : null; S.hideMain = !!d.hideMain; S.bg = d.bg; S.shapes = d.shapes || []; S.points = d.points; syncUI(); syncShapes(); select(Math.min(sel, S.points.length-1)); dirty = true; }
 const undo = () => { if (hi > 0){ hi--; restore(hist[hi]); histBtns(); } };
 const redo = () => { if (hi < hist.length-1){ hi++; restore(hist[hi]); histBtns(); } };
 
@@ -384,7 +385,7 @@ renderer.domElement.addEventListener('pointerup', e => {
  ndc.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc, camera);
  const h = ray.intersectObjects(handles.children.filter(o => o.userData.idx !== undefined))[0];
  if (h) return select(h.object.userData.idx);
- const hit = ray.intersectObject(mesh)[0];
+ const hit = mesh.visible ? ray.intersectObject(mesh)[0] : undefined;
  if (hit) addPoint(hit); else select(-1);
 });
 
@@ -891,6 +892,7 @@ $('sig').addEventListener('input', () => { S.sigma = +$('sig').value; $('sigO').
 $('alpha').addEventListener('input', () => { S.alpha = +$('alpha').value; $('alphaN').value = S.alpha.toFixed(2); setLooks(); dirty = true; });
 $('alpha').addEventListener('change', commit);
 typed('alphaN', 'alpha');
+$('mainEye').onclick = () => { S.hideMain = !S.hideMain; setLooks(); commit(); dirty = true; };
 $('edges').addEventListener('input', () => { edges.visible = $('edges').checked; setLooks(); dirty = true; });
 
 /* ---------- sister shapes ---------- */
@@ -1007,11 +1009,12 @@ function updateShapes(all = false){
 function setLooks(){
  // shapes inside the main one are nearly solid, the ones outside are faint veils
  S.shapes.forEach((sh, i) => { const m = offMeshes[i]; m.visible = sh.show && sh.d !== 0; m.renderOrder = 10 + sh.d; const o = shapeOpacity(sh); m.material.opacity = o; m.material.depthWrite = o > 0.97;
-  const w = m.userData.wire; w.visible = edges.visible; w.renderOrder = m.renderOrder + 0.001; m.userData.pre.renderOrder = m.renderOrder - 0.001; w.material.opacity = 0.25*Math.min(1, 0.3 + o); });
+  const w = m.userData.wire; w.visible = $('edges').checked; w.renderOrder = m.renderOrder + 0.001; m.userData.pre.renderOrder = m.renderOrder - 0.001; w.material.opacity = 0.25*Math.min(1, 0.3 + o); });
  // main shape: its own alpha once set; until then solid, or see-through (0.35) while a sister inside it is shown
  const inner = S.shapes.some(sh => sh.show && sh.d < 0), m = mesh.material, a = S.alpha ?? (inner ? 0.35 : 1), see = a < 0.999;
  if (m.transparent !== see){ m.transparent = see; m.depthWrite = !see; m.needsUpdate = true; }
- m.opacity = a; mesh.visible = a > 0.005; mainPre.visible = see && mesh.visible; mainPre.renderOrder = 9.999; edges.renderOrder = 10.001;
+ m.opacity = a; mesh.visible = a > 0.005 && !S.hideMain; edges.visible = $('edges').checked && !S.hideMain;
+ const eb = $('mainEye'), on = !S.hideMain; if (eb.getAttribute('aria-pressed') !== String(on) || !eb.firstChild){ eb.setAttribute('aria-pressed', String(on)); eb.innerHTML = eyeSvg(on); } mainPre.visible = see && mesh.visible; mainPre.renderOrder = 9.999; edges.renderOrder = 10.001;
  edges.material.opacity = 0.28*Math.min(1, 0.3 + a);
  if (document.activeElement !== $('alphaN')) $('alphaN').value = a.toFixed(2);
  if (document.activeElement !== $('alpha')) $('alpha').value = a;
@@ -1164,7 +1167,7 @@ ${O.join(' ')}
    else { updateShapes(true); const m = offMeshes[i], g = m.geometry, d = S.shapes[i].d; if (m.userData.empty) return toast(`Sister ${i+1} is empty: the shape is thinner than ${2*Math.abs(d)} everywhere`); src = { X: g.attributes.position.array, N: g.attributes.normal.array, idx: g.index.array, name: `potatoid_sister${d > 0 ? '+' : ''}${d}` }; }
    count('export-' + sel.value); EXP[sel.value]();
  }; }
-$('eJson').onclick = () => (count('save-points'), save('potatoid.json', new Blob([JSON.stringify({ format: 'potatoid/3', level: S.level, base: S.base, alpha: S.alpha, bg: S.bg, shapes: S.shapes, points: S.points }, null, 1)], { type: 'application/json' })));
+$('eJson').onclick = () => (count('save-points'), save('potatoid.json', new Blob([JSON.stringify({ format: 'potatoid/3', level: S.level, base: S.base, alpha: S.alpha, hideMain: S.hideMain, bg: S.bg, shapes: S.shapes, points: S.points }, null, 1)], { type: 'application/json' })));
 $('eLoad').onclick = () => $('fLoad').click();
 $('fLoad').onchange = async e => {
  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -1179,7 +1182,7 @@ $('fLoad').onchange = async e => {
   S.shapes = (Array.isArray(d.shapes) ? d.shapes : Number.isFinite(d.offset) && d.offset ? [{ d: d.offset, show: true }] : []).filter(sh => Number.isFinite(sh?.d)).slice(0, SHAPE_COLORS.length).map(sh => ({ d: Math.max(-1, Math.min(2, sh.d)), show: sh.show !== false, ...(Number.isFinite(sh.op) ? { op: Math.max(0, Math.min(1, sh.op)) } : {}) }));
   if (Number.isInteger(d.level) && d.level >= 0 && d.level <= 7 && d.level !== S.level){ S.level = d.level; $('lvl').value = d.level; rebuild(); }
   const nb = BASES[d.base] ? d.base : 'sphere'; if (nb !== S.base) setBase(nb, false);
-  S.alpha = Number.isFinite(d.alpha) ? Math.max(0, Math.min(1, d.alpha)) : null;
+  S.alpha = Number.isFinite(d.alpha) ? Math.max(0, Math.min(1, d.alpha)) : null; S.hideMain = !!d.hideMain;
   syncUI(); syncShapes(); select(-1); commit(); toast(d.layers?.length ? `Opened ${f.name} (baked layers are not supported and were skipped)` : `Opened ${f.name}`);
  } catch (err){ toast('Could not open: ' + err.message); }
 };
