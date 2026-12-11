@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Potatoid generator</title>
-<meta name="claude:search" content="A small 3D tool for deforming an icosphere into potato-like shapes. Click the surface to place control points, then move, rotate or scale them; a log-Euclidean polyaffine transformation with Gaussian weights and a background identity weight bends the mesh smoothly. Left panel for the global shape, right panel for the selected control point; offset surfaces at a constant distance; exports OBJ, STL, PLY, VTK, VTP and JSON.">
+<meta name="claude:search" content="A small 3D tool for deforming an icosphere into potato-like shapes. Click the surface to place control points, then move, rotate or scale them; a log-Euclidean polyaffine transformation with Gaussian weights and a background identity weight bends the mesh smoothly. Sphere, ellipsoid or bean as the initial shape. Left panel for the global shape, right panel for the selected control point; sister shapes at a constant distance; exports OBJ, STL, PLY, VTK, VTP and JSON.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -18,17 +18,18 @@ LAYOUT: left side for the global shape, view in the middle, right side for the s
 :root{color-scheme:light;--ink:#2b1338;--cream:#fff3dc;--field:#fffaf0;--mute:#7a5a78;--tang:#ff7a2f;--mus:#ffc93c;--pink:#ff3d8b;--teal:#00a6a6;--teal2:#3fd0c4;--acc:var(--tang)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--teal);color:var(--ink);font:500 14px/1.45 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;display:grid;grid-template-columns:268px minmax(0,1fr) 308px;grid-template-areas:"l v r"}
+body{background:var(--teal);color:var(--ink);font:500 14px/1.45 Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;display:grid;grid-template-columns:292px minmax(0,1fr) 308px;grid-template-areas:"l v r"}
 aside{background:var(--cream);overflow-y:auto;padding:16px 18px 22px;border:0 solid var(--ink)}
-#left{grid-area:l;border-right-width:3px}
-#right{grid-area:r;border-left-width:3px;--acc:var(--pink)}
+#left{grid-area:l;border-right-width:3px;background:#ffe6a8}
+#right{grid-area:r;border-left-width:3px;--acc:var(--pink);background:#f9d6ec}
 h1{margin:0;font-size:24px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
 h1 small{display:block;margin-top:6px;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
-aside h2{margin:24px 0 6px;padding-bottom:4px;border-bottom:3px solid var(--mus);font-size:16px;font-weight:800;letter-spacing:-.01em}
+aside h2{margin:24px 0 6px;padding-bottom:4px;border-bottom:3px solid var(--tang);font-size:16px;font-weight:800;letter-spacing:-.01em}
 aside h2.top{margin-top:6px}
 #right h2{border-bottom-color:var(--pink)}
 .field{margin:12px 0}
 .field label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.field .nv{display:flex;gap:8px;align-items:center}.field label{align-items:center}
 .field output{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:4px 0 0;background:transparent;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border:2px solid var(--ink);border-radius:8px;background:var(--field)}
@@ -64,14 +65,18 @@ button.q:hover{box-shadow:2px 2px 0 var(--ink)}button.q.on{background:var(--acc)
 .mat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 4px minmax(0,1fr);gap:4px;margin-top:8px;padding:5px 7px;border:3px solid var(--ink);border-top-color:transparent;border-bottom-color:transparent;border-radius:8px}
 .mat input{width:100%;font:inherit;font-size:13px;padding:4px;text-align:right;font-variant-numeric:tabular-nums;border:2px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink)}
 .mat input.t{background:#ffe0ec}
-.srow{display:grid;grid-template-columns:16px 1fr auto auto auto;gap:6px 8px;align-items:center;margin-top:10px}
-.srow .lab{font-size:13px}
-.srow input[type=range]{grid-column:2 / -1;margin:0}
+.srow{margin-top:12px;display:grid;gap:6px}
+.srow .ln{display:flex;gap:6px;align-items:center}
+.srow input.num{width:52px}
+.srow .ln .lab:first-of-type{min-width:52px}
+.srow .lab{font-size:13px;white-space:nowrap}
+.srow .ln input[type=range]{flex:1;min-width:40px;margin:0}
 .srow button.eye{width:30px;height:26px;padding:0;display:grid;place-items:center}.srow button.eye svg{width:18px;height:18px}
 .srow button.eye[aria-pressed=false]{opacity:.55}
 .srow .sw{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
 .srow button{padding:2px 8px;height:26px}
-input.num{width:68px;font:inherit;font-size:13px;padding:2px 5px;text-align:right;font-variant-numeric:tabular-nums;border:2px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink)}
+input.num::-webkit-inner-spin-button,input.num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input.num{-moz-appearance:textfield;appearance:textfield;width:68px;font:inherit;font-size:13px;padding:2px 5px;text-align:right;font-variant-numeric:tabular-nums;border:2px solid var(--ink);border-radius:7px;background:#fff;color:var(--ink)}
 .mat span{text-align:right;padding:2px 6px;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 #view{grid-area:v;position:relative;min-height:0;background:radial-gradient(circle at 50% 45%,var(--teal2),var(--teal) 70%);overflow:hidden}
 #view::before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff2e 1.6px,transparent 1.8px) 0 0/22px 22px;pointer-events:none}
@@ -96,25 +101,27 @@ input.num{width:68px;font:inherit;font-size:13px;padding:2px 5px;text-align:righ
 <aside id="left">
  <h1>Potatoid generator<small>polyaffine deformation of an icosphere</small></h1>
  <h2 style="margin-top:16px">Main shape <button class="q" aria-label="Help: Main shape" aria-expanded="false" title="Help">?</button></h2>
- <div class="tip" hidden><p>The starting surface is an icosphere; the level sets its resolution.</p><p>Retriangulate evens out triangles stretched by the deformation, with about the same vertex count. Moving the level slider goes back to a plain icosphere.</p><p>Reset to sphere removes every control point.</p></div>
- <div class="field"><label for="lvl">Icosphere level <output id="lvlO"></output></label><input type="range" id="lvl" min="0" max="7" step="1" value="5"></div>
+ <div class="tip" hidden><p>The starting surface is a sphere, an ellipsoid (axes 1.4 × 1 × 0.75) or a bean (a bent ellipsoid), meshed from an icosphere; the level sets its resolution. Changing it keeps the control points.</p><p>Retriangulate evens out triangles stretched by the deformation, with about the same vertex count. Moving the level slider goes back to a plain icosphere.</p><p>Reset removes every control point. Every slider also has a field: type a value and press Enter.</p></div>
+ <div class="field"><label for="baseSel">Initial shape <select id="baseSel"><option value="sphere">Sphere</option><option value="ellipsoid">Ellipsoid</option><option value="bean">Bean</option></select></label></div>
+ <div class="field"><label for="lvl">Level <span class="nv"><output id="lvlO"></output> <input class="num" type="number" id="lvlN" min="0" max="7" step="1" aria-label="Icosphere level"></span></label><input type="range" id="lvl" min="0" max="7" step="1" value="5"></div>
+ <div class="field"><label for="alpha">Alpha <input class="num" type="number" id="alphaN" min="0" max="1" step="0.01" aria-label="Alpha of the main shape" title="1 solid, 0 invisible"></label><input type="range" id="alpha" min="0" max="1" step="0.01" value="1"></div>
  <label class="ck"><input type="checkbox" id="edges" checked> show mesh edges</label>
  <div class="row"><button id="retri" title="Spread the vertices evenly over the deformed surface, about the same count">Retriangulate</button></div>
  <p class="note" id="retriN"></p>
- <div class="row"><button id="reset" title="Remove every control point">Reset to sphere</button><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button></div>
+ <div class="row"><button id="reset" title="Remove every control point">Reset</button><button id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button><button id="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button></div>
 
  <h2>Deformation <button class="q" aria-label="Help: Deformation" aria-expanded="false" title="Help">?</button></h2>
  <div class="tip" hidden><p>Each point's transform acts with a Gaussian weight of std σ around it (the sphere has radius 1). The identity has the constant weight w₀, so a larger w₀ keeps the surface closer to the sphere away from the points.</p><p>σ for new points is the σ given to the next point you place; each point's own σ is set on the right.</p></div>
- <div class="field"><label for="bg">Background weight w₀ <output id="bgO"></output></label><input type="range" id="bg" min="-3" max="1" step="0.01" value="-1"></div>
- <div class="field"><label for="sig">σ for new points <output id="sigO"></output></label><input type="range" id="sig" min="0.05" max="1.5" step="0.01" value="0.4"></div>
+ <div class="field"><label for="bg">Background weight w₀ <input class="num" type="number" id="bgO" min="0.001" max="10" step="any" aria-label="Background weight"></label><input type="range" id="bg" min="-3" max="1" step="0.01" value="-1"></div>
+ <div class="field"><label for="sig">σ for new points <input class="num" type="number" id="sigO" min="0.05" max="1.5" step="0.01" aria-label="σ for new points"></label><input type="range" id="sig" min="0.05" max="1.5" step="0.01" value="0.4"></div>
 
- <h2>Shadow shapes <button class="q" aria-label="Help: Shadow shapes" aria-expanded="false" title="Help">?</button></h2>
- <div class="tip" hidden><p>Copies of the shape grown (+) or shrunk (−) by a distance. Each stays at exactly that distance from the shape everywhere (not a scaling) and follows it when you deform the shape; they cannot be edited directly. Shrinking makes parts thinner than twice the distance vanish; growing fills in pockets.</p><p>Type a distance and press Enter. The colour dot matches the shape in the view.</p></div>
+ <h2>Sister shapes <button class="q" aria-label="Help: Sister shapes" aria-expanded="false" title="Help">?</button></h2>
+ <div class="tip" hidden><p>Copies of the shape grown (+) or shrunk (−) by a distance. Each stays at exactly that distance from the shape everywhere (not a scaling) and follows it when you deform the shape; they cannot be edited directly. Shrinking makes parts thinner than twice the distance vanish; growing fills in pockets.</p><p>First line: the distance d (type it or slide). Second line: alpha (1 solid, 0 invisible), show / hide, remove. The colour dot matches the shape in the view; mesh edges follow the main shape's setting.</p><p>When shrinking, the shape is shrunk by |d| + r and grown back by r (r about three grid steps), so ridges where opposite sides meet come out rounded instead of sharp; elsewhere the distance is exactly |d|.</p></div>
  <div id="shapes"></div>
- <div class="row"><button id="addShape" title="Add a shadow shape at a distance from the main one">+ Add shadow</button></div>
+ <div class="row"><button id="addShape" title="Add a sister shape at a distance from the main one">+ Add sister</button></div>
 
  <h2>File <button class="q" aria-label="Help: File" aria-expanded="false" title="Help">?</button></h2>
- <div class="tip" hidden><p>Export mesh writes the shape picked in the first menu (main or a shadow) in the format of the second: OBJ, STL, PLY, VTK or VTP, with normals.</p><p>Save points stores the control points, w₀ and the shadow shapes as JSON; Open points loads such a file back.</p><p>Privacy: the public site counts visits (referring site, location, browser, screen size) and the use of the main features with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, without cookies. Shapes, points and file names are never sent.</p></div>
+ <div class="tip" hidden><p>Export mesh writes the shape picked in the first menu (main or a sister) in the format of the second: OBJ, STL, PLY, VTK or VTP, with normals.</p><p>Save points stores the control points, w₀ and the sister shapes as JSON; Open points loads such a file back.</p><p>Privacy: the public site counts visits (referring site, location, browser, screen size) and the use of the main features with <a href="https://www.goatcounter.com" target="_blank" rel="noopener">GoatCounter</a>, without cookies. Shapes, points and file names are never sent.</p></div>
   <div class="row"><select id="eWhich" aria-label="Shape to export" style="flex:1"><option value="-1">Main shape</option></select></div>
  <div class="row exp"><select id="eFmt" aria-label="Mesh format"><option value="obj">OBJ</option><option value="stl">STL</option><option value="ply">PLY</option><option value="vtk">VTK</option><option value="vtp">VTP</option></select><button id="eMesh">Export mesh</button></div>
  <div class="row"><button id="eJson">Save points</button><button id="eLoad">Open points…</button></div>
@@ -137,7 +144,7 @@ input.num{width:68px;font:inherit;font-size:13px;padding:2px 5px;text-align:righ
   <div class="seg" role="group" aria-label="Gizmo">
    <button data-g="translate" class="on" title="Move (W)">Move</button><button data-g="rotate" title="Rotate (E)">Rotate</button><button data-g="scale" title="Scale (R)">Scale</button>
   </div>
-  <div class="field"><label for="psig">σ <output id="psigO"></output></label><input type="range" id="psig" min="0.05" max="1.5" step="0.01"></div>
+  <div class="field"><label for="psig">σ <input class="num" type="number" id="psigO" min="0.05" max="1.5" step="0.01" aria-label="σ of this point"></label><input type="range" id="psig" min="0.05" max="1.5" step="0.01"></div>
   <div class="mhead"><span>Local affine</span><span><button id="mCopy" title="Copy this matrix">Copy</button><button id="mPaste" title="Paste the copied matrix on this point" disabled>Paste</button></span></div>
   <div class="mat" id="mat" aria-label="Affine matrix, 4 by 4 homogeneous"></div>
   <p class="note" id="mInfo"></p>
@@ -202,7 +209,18 @@ function icosphere(level){
  Point i: rest centre c_i on the sphere, Gaussian weight w_i(x) = exp(-|x-c_i|²/2σ_i²),
  affine T_i(x) = t_i + R_i S_i (x - c_i) (t_i is the handle). The identity has the constant weight w0.
  v(x) = Σ w_i(x) log(T_i) x̃ / (w0 + Σ w_j(x)), and the deformation is the flow of v over unit time (RK4). */
-const S = { level: 5, bg: 0.1, sigma: 0.4, shapes: [], points: [] };
+const S = { level: 5, base: 'sphere', alpha: null, bg: 0.1, sigma: 0.4, shapes: [], points: [] };
+/* initial shapes: a map B from the unit sphere (where the mesh is built and retriangulated) to the starting surface,
+ with its inverse. Ellipsoid: axes 1.4 × 1 × 0.75. Bean: an ellipsoid bent around the z axis (radius RB), centred. */
+const RB = 1.7, BEAN = [1.55, 0.72, 0.7], BEAN_C = (() => { const th = BEAN[0]/RB; return RB - RB*(Math.sin(th)/th); })();
+const BASES = {
+ sphere: { f: (x, y, z, o, k) => { o[k] = x; o[k+1] = y; o[k+2] = z; }, inv: (x, y, z, o, k) => { o[k] = x; o[k+1] = y; o[k+2] = z; } },
+ ellipsoid: { f: (x, y, z, o, k) => { o[k] = 1.4*x; o[k+1] = y; o[k+2] = 0.75*z; }, inv: (x, y, z, o, k) => { o[k] = x/1.4; o[k+1] = y; o[k+2] = z/0.75; } },
+ bean: {
+  f: (x, y, z, o, k) => { const X = BEAN[0]*x, Y = BEAN[1]*y, th = X/RB, r = RB - Y; o[k] = r*Math.sin(th); o[k+1] = RB - r*Math.cos(th) - BEAN_C; o[k+2] = BEAN[2]*z; },
+  inv: (x, y, z, o, k) => { const yy = y + BEAN_C, r = Math.hypot(x, RB - yy), th = Math.atan2(x, RB - yy); o[k] = RB*th/BEAN[0]; o[k+1] = (RB - r)/BEAN[1]; o[k+2] = z/BEAN[2]; } },
+};
+const mapB = (name, A, dir = 'f') => { const g = BASES[name][dir], o = new Float32Array(A.length); for (let k=0; k<A.length; k+=3) g(A[k], A[k+1], A[k+2], o, k); return o; };
 let sel = -1, dragging = false;
 function fieldOf(points){
  const n = points.length, F = { n, C: new Float64Array(3*n), K: new Float64Array(n), L: new Float64Array(9*n), U: new Float64Array(3*n) };
@@ -242,11 +260,11 @@ function warpPoint(F, steps, x, y, z, res, k, dir = 1){ // dir = -1 integrates b
 }
 
 /* ---------- undo ---------- */
-const snap = () => JSON.stringify({ bg: S.bg, shapes: S.shapes, points: S.points });
+const snap = () => JSON.stringify({ base: S.base, alpha: S.alpha, bg: S.bg, shapes: S.shapes, points: S.points });
 let hist = [], hi = -1;
 function commit(){ const s = snap(); if (hist[hi] === s) return; hist = hist.slice(0, hi+1); hist.push(s); if (hist.length > 200) hist.shift(); hi = hist.length-1; histBtns(); }
 function histBtns(){ $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length-1; }
-function restore(s){ const d = JSON.parse(s); S.bg = d.bg; S.shapes = d.shapes || []; S.points = d.points; syncUI(); syncShapes(); select(Math.min(sel, S.points.length-1)); dirty = true; }
+function restore(s){ const d = JSON.parse(s); if ((d.base || 'sphere') !== S.base) setBase(d.base || 'sphere', false); S.alpha = Number.isFinite(d.alpha) ? d.alpha : null; S.bg = d.bg; S.shapes = d.shapes || []; S.points = d.points; syncUI(); syncShapes(); select(Math.min(sel, S.points.length-1)); dirty = true; }
 const undo = () => { if (hi > 0){ hi--; restore(hist[hi]); histBtns(); } };
 const redo = () => { if (hi < hist.length-1){ hi++; restore(hist[hi]); histBtns(); } };
 
@@ -267,17 +285,19 @@ orbit.rotateSpeed = 1.2; orbit.zoomSpeed = 1.2; orbit.panSpeed = 0.6; orbit.dyna
 
 let geom = new THREE.BufferGeometry();
 const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: 0xffb238, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })); scene.add(mesh);
-// shadow shapes: one see-through mesh each, recomputed from the main shape (never picked or edited)
+// sister shapes: one see-through mesh each, recomputed from the main shape (never picked or edited)
 const SHAPE_COLORS = [0x00a6a6, 0xff3d8b, 0x8a5cf6, 0xffc93c, 0x3fd0c4, 0xff7a2f, 0x2b6f74, 0xc04bd0];
 const offMeshes = [];
 const edges = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color: 0x2b1338, wireframe: true, transparent: true, opacity: 0.28 })); edges.visible = true; scene.add(edges);
+// depth-only copy of the main shape, used while it is see-through, so its back side and back edges stay hidden
+const mainPre = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })); mainPre.visible = false; scene.add(mainPre);
 const hGeo = new THREE.SphereGeometry(0.045, 18, 12), dGeo = new THREE.SphereGeometry(0.016, 10, 8);
 const hMat = new THREE.MeshBasicMaterial({ color: 0x2b1338, depthTest: false, transparent: true, opacity: 0.95 });
 const hSel = new THREE.MeshBasicMaterial({ color: 0xff3d8b, depthTest: false });
 const dMat = new THREE.MeshBasicMaterial({ color: 0x2b1338, depthTest: false, transparent: true, opacity: 0.7 });
 const handles = new THREE.Group(); scene.add(handles);
 const links = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x2b1338, depthTest: false, transparent: true, opacity: 0.6 })); scene.add(links);
-const sigBall = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 18), new THREE.MeshBasicMaterial({ color: 0xff3d8b, wireframe: true, transparent: true, opacity: 0.22, depthWrite: false })); sigBall.visible = false; scene.add(sigBall);
+const sigBall = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 18), new THREE.MeshBasicMaterial({ color: 0xff3d8b, transparent: true, opacity: 0.13, depthWrite: false })); sigBall.visible = false; scene.add(sigBall);
 const proxy = new THREE.Object3D(); scene.add(proxy);
 const tc = new TransformControls(camera, renderer.domElement); tc.setSize(0.7); scene.add(tc.getHelper());
 // Move sets the handle t; Rotate and Scale act on a gizmo that starts at identity for each drag, composed with A: A = R S A0
@@ -300,22 +320,22 @@ tc.addEventListener('objectChange', () => {
 });
 
 /* ---------- mesh ---------- */
-let base, out, field = null, dirty = true, ms = 0, meshId = 0;
+let sph, base, out, field = null, dirty = true, ms = 0, meshId = 0;
 // a fresh geometry each time the connectivity changes (three.js caches the wireframe per geometry)
 function setMesh(idx){
  const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(idx, 1)); g.setAttribute('position', new THREE.BufferAttribute(out, 3));
- const old = geom; geom = mesh.geometry = edges.geometry = g; old.dispose();
+ const old = geom; geom = mesh.geometry = edges.geometry = mainPre.geometry = g; old.dispose();
  meshId++; for (const m of offMeshes) newShapeGeom(m);
 }
 function rebuild(){
- const ico = icosphere(S.level); base = ico.pos; out = new Float32Array(base.length);
+ const ico = icosphere(S.level); sph = ico.pos; base = mapB(S.base, sph); out = new Float32Array(base.length);
  setMesh(ico.idx);
- $('lvlO').textContent = `${S.level} · ${(10*4**S.level+2).toLocaleString()} vertices`;
+ $('lvlN').value = S.level; $('lvlO').textContent = `${(10*4**S.level+2).toLocaleString()} vertices`;
  const rn = $('retriN'); if (rn) rn.textContent = '';
  dirty = true;
 }
 function update(){
- const t0 = performance.now(), steps = dragging ? 3 : 8;
+ const t0 = performance.now(), steps = dragging ? 2 : 4;
  field = fieldOf(S.points);
  for (let k=0;k<base.length;k+=3) warpPoint(field, steps, base[k], base[k+1], base[k+2], out, k);
  geom.attributes.position.needsUpdate = true; geom.computeVertexNormals(); geom.computeBoundingSphere();
@@ -369,226 +389,355 @@ renderer.domElement.addEventListener('pointerup', e => {
 });
 
 /* ---------- offset surfaces ----------
- A shadow shape at signed distance d is the level set {sdf = d} of the signed distance to the main shape, so
+ A sister shape at signed distance d is the level set {sdf = d} of the signed distance to the main shape, so
  growing fills pockets and shrinking makes thin parts vanish (no folds, the topology may change). The distance is
- sampled on a grid: exact near the surface (closest point on nearby triangles), carried outward by 8 sweeps that pass
- each voxel's closest surface point to its neighbours, signed with the angle-weighted pseudo-normals of
- Bærentzen & Aanæs. A surface net extracts the level set, then each vertex is projected onto it exactly:
- y ← p + |d| u, with p the closest point of the main shape (bounding volume tree) and u the unit direction p → y. */
+ sampled on a grid: exact at the corners of the cells the surface crosses (closest point on the nearby triangles,
+ signed with the angle-weighted pseudo-normals of Bærentzen & Aanæs), carried outward by 8 sweeps that pass each
+ grid point's closest surface point to its neighbours, the sign spreading by flood fill (a region away from the
+ surface lies on one side). A surface net extracts the level set, then each vertex is projected onto it exactly:
+ y ← p + |d| u, with p the closest point of the main shape (bounding volume tree) and u the unit direction p → y.
+ All of it runs in a worker, so dragging stays smooth; the functions below use nothing from the page. */
 function surfNormals(X, T){
- const nv = X.length/3, nf = T.length/3, fn = new Float64Array(3*nf), vn = new Float64Array(3*nv), en = new Map();
+ const nv = X.length/3, nf = T.length/3, fn = new Float64Array(3*nf), vn = new Float64Array(3*nv);
+ // edges: key = min*nv + max, sorted once; each edge gets the sum of its two face normals
+ const ek = new Float64Array(3*nf), ef = new Int32Array(3*nf);
  for (let f=0; f<nf; f++){
-  const v = [T[3*f], T[3*f+1], T[3*f+2]];
-  const ax = X[3*v[1]]-X[3*v[0]], ay = X[3*v[1]+1]-X[3*v[0]+1], az = X[3*v[1]+2]-X[3*v[0]+2];
-  const bx = X[3*v[2]]-X[3*v[0]], by = X[3*v[2]+1]-X[3*v[0]+1], bz = X[3*v[2]+2]-X[3*v[0]+2];
+  const a = T[3*f], b = T[3*f+1], c = T[3*f+2];
+  const ax = X[3*b]-X[3*a], ay = X[3*b+1]-X[3*a+1], az = X[3*b+2]-X[3*a+2], bx = X[3*c]-X[3*a], by = X[3*c+1]-X[3*a+1], bz = X[3*c+2]-X[3*a+2];
   let nx = ay*bz-az*by, ny = az*bx-ax*bz, nz = ax*by-ay*bx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
   fn[3*f] = nx; fn[3*f+1] = ny; fn[3*f+2] = nz;
   for (let k=0;k<3;k++){
-   const i = v[k], j = v[(k+1)%3], m = v[(k+2)%3];
+   const i = T[3*f+k], j = T[3*f+(k+1)%3], m = T[3*f+(k+2)%3];
    const ux = X[3*j]-X[3*i], uy = X[3*j+1]-X[3*i+1], uz = X[3*j+2]-X[3*i+2], wx = X[3*m]-X[3*i], wy = X[3*m+1]-X[3*i+1], wz = X[3*m+2]-X[3*i+2];
-   const ang = Math.acos(Math.max(-1, Math.min(1, (ux*wx+uy*wy+uz*wz)/((Math.hypot(ux,uy,uz)*Math.hypot(wx,wy,wz)) || 1))));
+   const cs = (ux*wx+uy*wy+uz*wz)/(Math.sqrt((ux*ux+uy*uy+uz*uz)*(wx*wx+wy*wy+wz*wz)) || 1), ang = Math.acos(cs < -1 ? -1 : cs > 1 ? 1 : cs);
    vn[3*i] += ang*nx; vn[3*i+1] += ang*ny; vn[3*i+2] += ang*nz;
-   const key = Math.min(i,j)*nv + Math.max(i,j), e = en.get(key);
-   if (e){ e[0] += nx; e[1] += ny; e[2] += nz; } else en.set(key, [nx, ny, nz]);
+   ek[3*f+k] = (i < j ? i*nv + j : j*nv + i); ef[3*f+k] = f;
   }
  }
  for (let i=0;i<nv;i++){ const l = Math.hypot(vn[3*i], vn[3*i+1], vn[3*i+2]) || 1; vn[3*i] /= l; vn[3*i+1] /= l; vn[3*i+2] /= l; }
- return { fn, vn, en, nv };
-}
-function buildBVH(X, T){
- const nf = T.length/3, box = new Float64Array(6*nf), cen = new Float64Array(3*nf), ord = new Int32Array(nf);
- for (let f=0; f<nf; f++){
-  ord[f] = f;
-  for (let j=0;j<3;j++){
-   const a = X[3*T[3*f]+j], b = X[3*T[3*f+1]+j], c = X[3*T[3*f+2]+j];
-   box[6*f+j] = Math.min(a,b,c); box[6*f+3+j] = Math.max(a,b,c); cen[3*f+j] = (a+b+c)/3;
-  }
+ const keys = ek.slice().sort(), en = new Float64Array(3*keys.length);
+ // half-edge h (face f, slot k) → its edge's row in keys, by binary search
+ const he = new Int32Array(3*nf);
+ for (let h=0; h<3*nf; h++){
+  let lo = 0, hi = keys.length - 1; const key = ek[h];
+  while (lo < hi){ const mid = (lo + hi) >> 1; if (keys[mid] < key) lo = mid + 1; else hi = mid; }
+  he[h] = lo; const f = ef[h]; en[3*lo] += fn[3*f]; en[3*lo+1] += fn[3*f+1]; en[3*lo+2] += fn[3*f+2];
  }
- // nodes: [min xyz, max xyz] in nb, children or leaf range in nc (leaf: nc = [-1, start, count])
- const nb = [], nc = [];
+ return { fn, vn, en, he };
+}
+// pseudo-normal of the closest feature r of face f (0 face, 1..3 vertex a b c, 4 edge ab, 5 edge bc, 6 edge ca)
+function pseudoNormal(P, T, f, r, pn){
+ const { fn, vn, en, he } = P;
+ if (r === 0){ pn[0] = fn[3*f]; pn[1] = fn[3*f+1]; pn[2] = fn[3*f+2]; return; }
+ if (r <= 3){ const v = T[3*f + r - 1]; pn[0] = vn[3*v]; pn[1] = vn[3*v+1]; pn[2] = vn[3*v+2]; return; }
+ const e = he[3*f + r - 4]; pn[0] = en[3*e]; pn[1] = en[3*e+1]; pn[2] = en[3*e+2];
+}
+// bounding volume tree over the triangles, in flat arrays: triangles in Morton order, split in halves
+function buildBVH(X, T){
+ const nf = T.length/3, ord = new Uint32Array(nf), keys = new Float64Array(nf), cen = new Float32Array(3*nf);
+ const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+ for (let f=0; f<nf; f++) for (let j=0;j<3;j++){ const c = (X[3*T[3*f]+j] + X[3*T[3*f+1]+j] + X[3*T[3*f+2]+j])/3; cen[3*f+j] = c; if (c < lo[j]) lo[j] = c; if (c > hi[j]) hi[j] = c; }
+ const spread = v => { v &= 1023; v = (v | (v << 16)) & 0x030000FF; v = (v | (v << 8)) & 0x0300F00F; v = (v | (v << 4)) & 0x030C30C3; return (v | (v << 2)) & 0x09249249; };
+ for (let f=0; f<nf; f++){
+  const q = j => Math.min(1023, Math.floor(1023*(cen[3*f+j]-lo[j])/((hi[j]-lo[j]) || 1)));
+  keys[f] = ((spread(q(0)) | (spread(q(1)) << 1) | (spread(q(2)) << 2)) >>> 0) * 1048576 + f;
+ }
+ keys.sort(); for (let f=0; f<nf; f++) ord[f] = keys[f] % 1048576;
+ const maxN = 2*nf + 1, box = new Float32Array(6*maxN), kid = new Int32Array(2*maxN); let nn = 0;
  const make = (s, e) => {
-  const id = nc.length; nc.push(null);
-  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-  for (let k=s;k<e;k++){ const f = ord[k]; for (let j=0;j<3;j++){ mn[j] = Math.min(mn[j], box[6*f+j]); mx[j] = Math.max(mx[j], box[6*f+3+j]); } }
-  nb[id] = [...mn, ...mx];
-  if (e - s <= 4){ nc[id] = [-1, s, e - s]; return id; }
-  const ext = [0,1,2].map(j => mx[j]-mn[j]), ax = ext.indexOf(Math.max(...ext));
-  const sub = Array.from(ord.subarray(s, e)).sort((p, q) => cen[3*p+ax] - cen[3*q+ax]); ord.set(sub, s);
-  const m = (s + e) >> 1, l = make(s, m), r = make(m, e); nc[id] = [l, r]; return id;
+  const id = nn++;
+  if (e - s <= 4){
+   kid[2*id] = -1 - s; kid[2*id+1] = e - s;
+   let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+   for (let k=s; k<e; k++) for (let v=0; v<3; v++){ const p = 3*T[3*ord[k]+v], x = X[p], y = X[p+1], z = X[p+2];
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+   box[6*id] = x0; box[6*id+1] = y0; box[6*id+2] = z0; box[6*id+3] = x1; box[6*id+4] = y1; box[6*id+5] = z1;
+   return id;
+  }
+  const m = (s + e) >> 1, l = make(s, m), r = make(m, e); kid[2*id] = l; kid[2*id+1] = r;
+  for (let j=0;j<3;j++){ box[6*id+j] = Math.min(box[6*l+j], box[6*r+j]); box[6*id+3+j] = Math.max(box[6*l+3+j], box[6*r+3+j]); }
+  return id;
  };
  make(0, nf);
- return { nb, nc, ord };
+ return { box, kid, ord };
 }
-// closest point on triangle abc to p (Ericson); region: 0 face, 1..3 vertex a b c, 4 edge ab, 5 edge bc, 6 edge ca
+// closest point on triangle abc to p (Ericson); o = [x, y, z, region], region as in pseudoNormal
 function closestTri(px,py,pz, X, a, b, c, o){
  const ax = X[3*a], ay = X[3*a+1], az = X[3*a+2], bx = X[3*b], by = X[3*b+1], bz = X[3*b+2], cx = X[3*c], cy = X[3*c+1], cz = X[3*c+2];
  const abx = bx-ax, aby = by-ay, abz = bz-az, acx = cx-ax, acy = cy-ay, acz = cz-az, apx = px-ax, apy = py-ay, apz = pz-az;
  const d1 = abx*apx+aby*apy+abz*apz, d2 = acx*apx+acy*apy+acz*apz;
- const set = (x,y,z,r) => { o[0] = x; o[1] = y; o[2] = z; o[3] = r; };
- if (d1 <= 0 && d2 <= 0) return set(ax,ay,az,1);
+ if (d1 <= 0 && d2 <= 0){ o[0] = ax; o[1] = ay; o[2] = az; o[3] = 1; return; }
  const bpx = px-bx, bpy = py-by, bpz = pz-bz, d3 = abx*bpx+aby*bpy+abz*bpz, d4 = acx*bpx+acy*bpy+acz*bpz;
- if (d3 >= 0 && d4 <= d3) return set(bx,by,bz,2);
+ if (d3 >= 0 && d4 <= d3){ o[0] = bx; o[1] = by; o[2] = bz; o[3] = 2; return; }
  const vc = d1*d4 - d3*d2;
- if (vc <= 0 && d1 >= 0 && d3 <= 0){ const v = d1/(d1-d3); return set(ax+v*abx, ay+v*aby, az+v*abz, 4); }
+ if (vc <= 0 && d1 >= 0 && d3 <= 0){ const v = d1/(d1-d3); o[0] = ax+v*abx; o[1] = ay+v*aby; o[2] = az+v*abz; o[3] = 4; return; }
  const cpx = px-cx, cpy = py-cy, cpz = pz-cz, d5 = abx*cpx+aby*cpy+abz*cpz, d6 = acx*cpx+acy*cpy+acz*cpz;
- if (d6 >= 0 && d5 <= d6) return set(cx,cy,cz,3);
+ if (d6 >= 0 && d5 <= d6){ o[0] = cx; o[1] = cy; o[2] = cz; o[3] = 3; return; }
  const vb = d5*d2 - d1*d6;
- if (vb <= 0 && d2 >= 0 && d6 <= 0){ const w = d2/(d2-d6); return set(ax+w*acx, ay+w*acy, az+w*acz, 6); }
+ if (vb <= 0 && d2 >= 0 && d6 <= 0){ const w = d2/(d2-d6); o[0] = ax+w*acx; o[1] = ay+w*acy; o[2] = az+w*acz; o[3] = 6; return; }
  const va = d3*d6 - d5*d4;
- if (va <= 0 && (d4-d3) >= 0 && (d5-d6) >= 0){ const w = (d4-d3)/((d4-d3)+(d5-d6)); return set(bx+w*(cx-bx), by+w*(cy-by), bz+w*(cz-bz), 5); }
+ if (va <= 0 && (d4-d3) >= 0 && (d5-d6) >= 0){ const w = (d4-d3)/((d4-d3)+(d5-d6)); o[0] = bx+w*(cx-bx); o[1] = by+w*(cy-by); o[2] = bz+w*(cz-bz); o[3] = 5; return; }
  const den = 1/(va+vb+vc), v = vb*den, w = vc*den;
- return set(ax+abx*v+acx*w, ay+aby*v+acy*w, az+abz*v+acz*w, 0);
+ o[0] = ax+abx*v+acx*w; o[1] = ay+aby*v+acy*w; o[2] = az+abz*v+acz*w; o[3] = 0;
 }
-const offsetPrep = (X, T) => ({ ...surfNormals(X, T), ...buildBVH(X, T) });
-function projectOffset(X, T, d, Y, P, maxMove){
- const { fn, vn, en, nv, nb, nc, ord } = P, D = Math.abs(d);
- const o = new Float64Array(4), best = new Float64Array(4), stack = new Int32Array(256);
- let bestF = -1;
- const query = (px, py, pz) => {
-  let bd = Infinity, sp = 0; stack[sp++] = 0; bestF = -1;
-  while (sp){
-   const id = stack[--sp], B = nb[id];
-   const dx = Math.max(B[0]-px, 0, px-B[3]), dy = Math.max(B[1]-py, 0, py-B[4]), dz = Math.max(B[2]-pz, 0, pz-B[5]);
-   if (dx*dx + dy*dy + dz*dz >= bd) continue;
-   const C = nc[id];
-   if (C[0] < 0){
-    for (let k=C[1]; k<C[1]+C[2]; k++){
-     const f = ord[k]; closestTri(px,py,pz, X, T[3*f], T[3*f+1], T[3*f+2], o);
-     const e2 = (o[0]-px)**2 + (o[1]-py)**2 + (o[2]-pz)**2;
-     if (e2 < bd){ bd = e2; best.set(o); bestF = f; }
-    }
-   } else {
-    // nearer child last so it is popped first
-    const L = nb[C[0]], R = nb[C[1]];
-    const dl = (Math.max(L[0]-px,0,px-L[3]))**2 + (Math.max(L[1]-py,0,py-L[4]))**2 + (Math.max(L[2]-pz,0,pz-L[5]))**2;
-    const dr = (Math.max(R[0]-px,0,px-R[3]))**2 + (Math.max(R[1]-py,0,py-R[4]))**2 + (Math.max(R[2]-pz,0,pz-R[5]))**2;
-    if (dl < dr){ stack[sp++] = C[1]; stack[sp++] = C[0]; } else { stack[sp++] = C[0]; stack[sp++] = C[1]; }
-   }
-  }
-  return bd;
- };
- const pn = new Float64Array(3);
- const pseudo = (f, r) => {
-  const a = T[3*f], b = T[3*f+1], c = T[3*f+2];
-  if (r === 0){ pn[0] = fn[3*f]; pn[1] = fn[3*f+1]; pn[2] = fn[3*f+2]; return; }
-  if (r <= 3){ const v = [a,b,c][r-1]; pn[0] = vn[3*v]; pn[1] = vn[3*v+1]; pn[2] = vn[3*v+2]; return; }
-  const [i, j] = r === 4 ? [a,b] : r === 5 ? [b,c] : [c,a], e = en.get(Math.min(i,j)*nv + Math.max(i,j));
-  pn[0] = e[0]; pn[1] = e[1]; pn[2] = e[2];
- };
- const ny_ = Y.length/3;
- for (let v=0; v<ny_; v++){
-  const x0 = Y[3*v], y0 = Y[3*v+1], z0 = Y[3*v+2];
-  let yx = x0, yy = y0, yz = z0;
-  for (let it=0; it<3; it++){
-   query(yx, yy, yz); pseudo(bestF, best[3]);
-   let ux = yx-best[0], uy = yy-best[1], uz = yz-best[2]; const l = Math.hypot(ux, uy, uz);
-   if (l < 1e-9){ ux = pn[0]; uy = pn[1]; uz = pn[2]; } else { ux /= l; uy /= l; uz /= l; }
-   // wrong side of the surface for this sign of d: go to the other side
-   const side = (yx-best[0])*pn[0] + (yy-best[1])*pn[1] + (yz-best[2])*pn[2];
-   if (l < 1e-9 || side*d < 0){ if ((ux*pn[0]+uy*pn[1]+uz*pn[2])*d < 0){ ux = -ux; uy = -uy; uz = -uz; } }
-   const nx = best[0] + D*ux, ny = best[1] + D*uy, nz = best[2] + D*uz, mv = Math.hypot(nx-yx, ny-yy, nz-yz);
-   yx = nx; yy = ny; yz = nz;
-   if (mv < 1e-4*D) break;
-  }
-  // near a crease the closest point can jump to the other side: keep the grid position there
-  if (Math.hypot(yx-x0, yy-y0, yz-z0) < maxMove){ Y[3*v] = yx; Y[3*v+1] = yy; Y[3*v+2] = yz; }
- }
-}
+// grid of signed distances; F keeps each grid point's closest triangle
 function distGrid(X, T, P, pad, hWant){
  const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
- for (let k=0; k<X.length; k+=3) for (let j=0;j<3;j++){ mn[j] = Math.min(mn[j], X[k+j]); mx[j] = Math.max(mx[j], X[k+j]); }
+ for (let k=0; k<X.length; k+=3) for (let j=0;j<3;j++){ const v = X[k+j]; if (v < mn[j]) mn[j] = v; if (v > mx[j]) mx[j] = v; }
  const h = Math.max(hWant, Math.max(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2], 1e-3) / 160);
  for (let j=0;j<3;j++){ mn[j] -= pad + 2*h; mx[j] += pad + 2*h; }
  const nx = Math.ceil((mx[0]-mn[0])/h)+1, ny = Math.ceil((mx[1]-mn[1])/h)+1, nz = Math.ceil((mx[2]-mn[2])/h)+1, sxy = nx*ny, n = sxy*nz;
- const D = new Float32Array(n).fill(Infinity), F = new Int32Array(n).fill(-1), C = new Float32Array(3*n), o = new Float64Array(4);
- // exact distances in a band around each triangle
- for (let f=0; f<T.length/3; f++){
-  const a = T[3*f], b = T[3*f+1], c = T[3*f+2], lo = [], hi = [];
-  for (let j=0;j<3;j++){
-   const m0 = Math.min(X[3*a+j], X[3*b+j], X[3*c+j]), m1 = Math.max(X[3*a+j], X[3*b+j], X[3*c+j]), nn = [nx, ny, nz][j];
-   lo[j] = Math.max(0, Math.floor((m0-mn[j])/h) - 1); hi[j] = Math.min(nn-1, Math.ceil((m1-mn[j])/h) + 1);
-  }
-  for (let k=lo[2]; k<=hi[2]; k++) for (let jj=lo[1]; jj<=hi[1]; jj++) for (let i=lo[0]; i<=hi[0]; i++){
-   const px = mn[0]+i*h, py = mn[1]+jj*h, pz = mn[2]+k*h, q = i + nx*jj + sxy*k;
-   closestTri(px, py, pz, X, a, b, c, o);
-   const e2 = (o[0]-px)**2 + (o[1]-py)**2 + (o[2]-pz)**2;
-   if (e2 < D[q]){ D[q] = e2; F[q] = f; C[3*q] = o[0]; C[3*q+1] = o[1]; C[3*q+2] = o[2]; }
-  }
- }
- // sweeps in the 8 diagonal orders: take a neighbour's closest point when it is closer
- for (let s8=0; s8<8; s8++){
-  const sx = s8 & 1 ? -1 : 1, sy = s8 & 2 ? -1 : 1, sz = s8 & 4 ? -1 : 1;
-  for (let kk=0; kk<nz; kk++){ const k = sz > 0 ? kk : nz-1-kk, pz = mn[2]+k*h;
-   for (let jq=0; jq<ny; jq++){ const jj = sy > 0 ? jq : ny-1-jq, py = mn[1]+jj*h;
-    for (let iq=0; iq<nx; iq++){ const i = sx > 0 ? iq : nx-1-iq, px = mn[0]+i*h, q = i + nx*jj + sxy*k;
-     for (let t=0; t<3; t++){
-      let u;
-      if (t === 0){ const i2 = i - sx; if (i2 < 0 || i2 >= nx) continue; u = q - sx; }
-      else if (t === 1){ const j2 = jj - sy; if (j2 < 0 || j2 >= ny) continue; u = q - sy*nx; }
-      else { const k2 = k - sz; if (k2 < 0 || k2 >= nz) continue; u = q - sz*sxy; }
-      if (F[u] < 0) continue;
-      const e2 = (C[3*u]-px)**2 + (C[3*u+1]-py)**2 + (C[3*u+2]-pz)**2;
-      if (e2 < D[q]){ D[q] = e2; F[q] = F[u]; C[3*q] = C[3*u]; C[3*q+1] = C[3*u+1]; C[3*q+2] = C[3*u+2]; }
+ const D = new Float32Array(n).fill(Infinity), F = new Int32Array(n).fill(-1), C = new Float32Array(3*n), sg = new Int8Array(n), o = new Float64Array(4), pn = new Float64Array(3);
+ const nf = T.length/3;
+ // exact distances at the corners of the cells each triangle overlaps
+ for (let f=0; f<nf; f++){
+  const a = 3*T[3*f], b = 3*T[3*f+1], c = 3*T[3*f+2];
+  const i0 = Math.max(0, Math.floor((Math.min(X[a], X[b], X[c])-mn[0])/h)), i1 = Math.min(nx-1, Math.ceil((Math.max(X[a], X[b], X[c])-mn[0])/h));
+  const j0 = Math.max(0, Math.floor((Math.min(X[a+1], X[b+1], X[c+1])-mn[1])/h)), j1 = Math.min(ny-1, Math.ceil((Math.max(X[a+1], X[b+1], X[c+1])-mn[1])/h));
+  const k0 = Math.max(0, Math.floor((Math.min(X[a+2], X[b+2], X[c+2])-mn[2])/h)), k1 = Math.min(nz-1, Math.ceil((Math.max(X[a+2], X[b+2], X[c+2])-mn[2])/h));
+  for (let k=k0; k<=k1; k++){ const pz = mn[2]+k*h;
+   for (let j=j0; j<=j1; j++){ const py = mn[1]+j*h;
+    for (let i=i0; i<=i1; i++){
+     const px = mn[0]+i*h, q = i + nx*j + sxy*k;
+     closestTri(px, py, pz, X, a/3, b/3, c/3, o);
+     const e2 = (o[0]-px)**2 + (o[1]-py)**2 + (o[2]-pz)**2;
+     if (e2 < D[q]){
+      D[q] = e2; F[q] = f; C[3*q] = o[0]; C[3*q+1] = o[1]; C[3*q+2] = o[2];
+      pseudoNormal(P, T, f, o[3], pn); sg[q] = (px-o[0])*pn[0] + (py-o[1])*pn[1] + (pz-o[2])*pn[2] < 0 ? -1 : 1;
      }
     }
    }
   }
  }
- // exact distance to the voxel's closest triangle, signed with the pseudo-normal of the closest feature
- const S = new Float32Array(n), pn = new Float64Array(3);
- for (let k=0; k<nz; k++) for (let jj=0; jj<ny; jj++) for (let i=0; i<nx; i++){
-  const q = i + nx*jj + sxy*k, f = F[q]; if (f < 0){ S[q] = 1e9; continue; }
-  const px = mn[0]+i*h, py = mn[1]+jj*h, pz = mn[2]+k*h;
-  closestTri(px, py, pz, X, T[3*f], T[3*f+1], T[3*f+2], o); pseudoNormal(P, T, f, o[3], pn);
-  const dx = px-o[0], dy = py-o[1], dz = pz-o[2];
-  S[q] = (dx*pn[0] + dy*pn[1] + dz*pn[2] < 0 ? -1 : 1) * Math.hypot(dx, dy, dz);
+ // the sign spreads from those points by flood fill: a region away from the surface lies on one side of it
+ const queue = new Int32Array(n); let qh = 0, qt = 0;
+ for (let q=0; q<n; q++) if (sg[q]) queue[qt++] = q;
+ while (qh < qt){
+  const q = queue[qh++], s = sg[q], i = q % nx, j = ((q / nx) | 0) % ny, k = (q / sxy) | 0;
+  if (i > 0 && !sg[q-1]){ sg[q-1] = s; queue[qt++] = q-1; } if (i < nx-1 && !sg[q+1]){ sg[q+1] = s; queue[qt++] = q+1; }
+  if (j > 0 && !sg[q-nx]){ sg[q-nx] = s; queue[qt++] = q-nx; } if (j < ny-1 && !sg[q+nx]){ sg[q+nx] = s; queue[qt++] = q+nx; }
+  if (k > 0 && !sg[q-sxy]){ sg[q-sxy] = s; queue[qt++] = q-sxy; } if (k < nz-1 && !sg[q+sxy]){ sg[q+sxy] = s; queue[qt++] = q+sxy; }
  }
- return { nx, ny, nz, h, mn, S };
-}
-function pseudoNormal(P, T, f, r, pn){
- const { fn, vn, en, nv } = P, a = T[3*f], b = T[3*f+1], c = T[3*f+2];
- if (r === 0){ pn[0] = fn[3*f]; pn[1] = fn[3*f+1]; pn[2] = fn[3*f+2]; return; }
- if (r <= 3){ const v = [a,b,c][r-1]; pn[0] = vn[3*v]; pn[1] = vn[3*v+1]; pn[2] = vn[3*v+2]; return; }
- const [i, j] = r === 4 ? [a,b] : r === 5 ? [b,c] : [c,a], e = en.get(Math.min(i,j)*nv + Math.max(i,j));
- pn[0] = e[0]; pn[1] = e[1]; pn[2] = e[2];
+ // sweeps in the 8 diagonal orders: take a neighbour's closest point when it is closer
+ for (let s8=0; s8<8; s8++){
+  const sx = s8 & 1 ? -1 : 1, sy = s8 & 2 ? -1 : 1, sz = s8 & 4 ? -1 : 1;
+  for (let kk=0; kk<nz; kk++){ const k = sz > 0 ? kk : nz-1-kk, pz = mn[2]+k*h, hasK = kk > 0;
+   for (let jq=0; jq<ny; jq++){ const j = sy > 0 ? jq : ny-1-jq, py = mn[1]+j*h, hasJ = jq > 0;
+    for (let iq=0; iq<nx; iq++){
+     const i = sx > 0 ? iq : nx-1-iq, px = mn[0]+i*h, q = i + nx*j + sxy*k;
+     let best = D[q];
+     if (iq > 0){ const u = q - sx; if (F[u] >= 0){ const e2 = (C[3*u]-px)**2 + (C[3*u+1]-py)**2 + (C[3*u+2]-pz)**2; if (e2 < best){ best = e2; D[q] = e2; F[q] = F[u]; C[3*q] = C[3*u]; C[3*q+1] = C[3*u+1]; C[3*q+2] = C[3*u+2]; } } }
+     if (hasJ){ const u = q - sy*nx; if (F[u] >= 0){ const e2 = (C[3*u]-px)**2 + (C[3*u+1]-py)**2 + (C[3*u+2]-pz)**2; if (e2 < best){ best = e2; D[q] = e2; F[q] = F[u]; C[3*q] = C[3*u]; C[3*q+1] = C[3*u+1]; C[3*q+2] = C[3*u+2]; } } }
+     if (hasK){ const u = q - sz*sxy; if (F[u] >= 0){ const e2 = (C[3*u]-px)**2 + (C[3*u+1]-py)**2 + (C[3*u+2]-pz)**2; if (e2 < best){ D[q] = e2; F[q] = F[u]; C[3*q] = C[3*u]; C[3*q+1] = C[3*u+1]; C[3*q+2] = C[3*u+2]; } } }
+    }
+   }
+  }
+ }
+ const S = new Float32Array(n);
+ for (let q=0; q<n; q++) S[q] = (sg[q] || 1) * Math.sqrt(D[q]);
+ return { nx, ny, nz, h, mn, S, F };
 }
 // naive surface net of {S = iso}: one vertex per cell crossed by the level set, one quad per crossed grid edge
 function surfaceNet(G, iso){
- const { nx, ny, nz, h, mn, S } = G, sxy = nx*ny, cx = nx-1, cy = ny-1, cz = nz-1, cell = new Int32Array(cx*cy*cz).fill(-1), V = [];
- const E = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]], val = new Float64Array(8);
- for (let k=0; k<cz; k++) for (let j=0; j<cy; j++) for (let i=0; i<cx; i++){
-  let mask = 0;
-  for (let c=0; c<8; c++){ const v = S[(i+(c&1)) + nx*(j+((c>>1)&1)) + sxy*(k+(c>>2))] - iso; val[c] = v; if (v < 0) mask |= 1 << c; }
-  if (mask === 0 || mask === 255) continue;
-  let ax = 0, ay = 0, az = 0, m = 0;
-  for (const [a, b] of E){
-   if (((mask >> a) & 1) === ((mask >> b) & 1)) continue;
-   const t = val[a]/(val[a]-val[b]);
-   ax += (a&1) + t*((b&1)-(a&1)); ay += ((a>>1)&1) + t*(((b>>1)&1)-((a>>1)&1)); az += (a>>2) + t*((b>>2)-(a>>2)); m++;
+ const { nx, ny, nz, h, mn, S } = G, sxy = nx*ny, cx = nx-1, cy = ny-1, cz = nz-1, cxy = cx*cy;
+ const cell = new Int32Array(cx*cy*cz), V = [], val = new Float64Array(8);
+ const EA = [0,2,4,6,0,1,4,5,0,1,2,3], EB = [1,3,5,7,2,3,6,7,4,5,6,7];
+ const off = [0, 1, nx, nx+1, sxy, sxy+1, sxy+nx, sxy+nx+1];
+ for (let k=0; k<cz; k++) for (let j=0; j<cy; j++){
+  let q0 = nx*j + sxy*k, c0 = cx*j + cxy*k;
+  for (let i=0; i<cx; i++, q0++, c0++){
+   let mask = 0;
+   for (let c=0; c<8; c++){ const v = S[q0 + off[c]] - iso; val[c] = v; if (v < 0) mask |= 1 << c; }
+   if (mask === 0 || mask === 255){ cell[c0] = -1; continue; }
+   let ax = 0, ay = 0, az = 0, m = 0;
+   for (let e=0; e<12; e++){
+    const a = EA[e], b = EB[e]; if (((mask >> a) & 1) === ((mask >> b) & 1)) continue;
+    const t = val[a]/(val[a]-val[b]);
+    ax += (a&1) + t*((b&1)-(a&1)); ay += ((a>>1)&1) + t*(((b>>1)&1)-((a>>1)&1)); az += (a>>2) + t*((b>>2)-(a>>2)); m++;
+   }
+   cell[c0] = V.length/3;
+   V.push(mn[0] + h*(i + ax/m), mn[1] + h*(j + ay/m), mn[2] + h*(k + az/m));
   }
-  cell[i + cx*j + cx*cy*k] = V.length/3;
-  V.push(mn[0] + h*(i + ax/m), mn[1] + h*(j + ay/m), mn[2] + h*(k + az/m));
  }
- const Tq = [], ci = (i, j, k) => cell[i + cx*j + cx*cy*k];
- const pos = (q, j) => V[3*q+j];
+ const Tq = [];
+ // quad around the grid edge from point (i,j,k) along axis a; du, dw step the cell index across the two other axes
+ const quad = (c, du, dw, a, in0) => {
+  const q0 = cell[c - du - dw], q1 = cell[c - dw], q2 = cell[c], q3 = cell[c - du];
+  if (q0 < 0 || q1 < 0 || q2 < 0 || q3 < 0) return;
+  // outward (towards larger distance) normal: along +a when the start of the edge is inside
+  const u = (a+1)%3, w = (a+2)%3;
+  const nA = (V[3*q2+u]-V[3*q0+u])*(V[3*q3+w]-V[3*q1+w]) - (V[3*q2+w]-V[3*q0+w])*(V[3*q3+u]-V[3*q1+u]);
+  let A = q0, B = q1, C = q2, D = q3; if ((nA > 0) !== in0){ B = q3; D = q1; }
+  const e02 = (V[3*A]-V[3*C])**2 + (V[3*A+1]-V[3*C+1])**2 + (V[3*A+2]-V[3*C+2])**2, e13 = (V[3*B]-V[3*D])**2 + (V[3*B+1]-V[3*D+1])**2 + (V[3*B+2]-V[3*D+2])**2;
+  if (e02 <= e13) Tq.push(A, B, C, A, C, D); else Tq.push(B, C, D, B, D, A);
+ };
  for (let k=0; k<nz; k++) for (let j=0; j<ny; j++) for (let i=0; i<nx; i++){
-  const p0 = i + nx*j + sxy*k, in0 = S[p0] - iso < 0;
-  for (let a=0; a<3; a++){
-   const g = [i, j, k]; if (g[a] + 1 >= [nx, ny, nz][a]) continue;
-   const u = (a+1)%3, w = (a+2)%3, NN = [nx, ny, nz]; if (g[u] < 1 || g[u] > NN[u]-2 || g[w] < 1 || g[w] > NN[w]-2) continue;
-   const in1 = S[p0 + [1, nx, sxy][a]] - iso < 0; if (in0 === in1) continue;
-   const cc = (du, dw) => { const q = [i, j, k]; q[u] += du; q[w] += dw; return ci(q[0], q[1], q[2]); };
-   let Q = [cc(-1,-1), cc(0,-1), cc(0,0), cc(-1,0)];
-   if (Q.some(q => q < 0)) continue;
-   // outward (towards larger distance) normal: along +a when the start of the edge is inside
-   const d1 = [0,1,2].map(t => pos(Q[2],t) - pos(Q[0],t)), d2 = [0,1,2].map(t => pos(Q[3],t) - pos(Q[1],t));
-   const nA = d1[u]*d2[w] - d1[w]*d2[u];
-   if ((nA > 0) !== in0) Q = [Q[0], Q[3], Q[2], Q[1]];
-   const e02 = [0,1,2].reduce((s, t) => s + (pos(Q[0],t)-pos(Q[2],t))**2, 0), e13 = [0,1,2].reduce((s, t) => s + (pos(Q[1],t)-pos(Q[3],t))**2, 0);
-   if (e02 <= e13) Tq.push(Q[0], Q[1], Q[2], Q[0], Q[2], Q[3]); else Tq.push(Q[1], Q[2], Q[3], Q[1], Q[3], Q[0]);
-  }
+  const p0 = i + nx*j + sxy*k, in0 = S[p0] - iso < 0, c = i + cx*j + cxy*k;
+  // x edge: cells (i, j-1..j, k-1..k)
+  if (i < cx && j >= 1 && j < cy && k >= 1 && k < cz && (S[p0+1] - iso < 0) !== in0) quad(c, cx, cxy, 0, in0);
+  // y edge: cells (i-1..i, j, k-1..k), u = z, w = x
+  if (j < cy && i >= 1 && i < cx && k >= 1 && k < cz && (S[p0+nx] - iso < 0) !== in0) quad(c, cxy, 1, 1, in0);
+  // z edge: cells (i-1..i, j-1..j, k), u = x, w = y
+  if (k < cz && i >= 1 && i < cx && j >= 1 && j < cy && (S[p0+sxy] - iso < 0) !== in0) quad(c, 1, cx, 2, in0);
  }
  return { X: new Float32Array(V), T: new Uint32Array(Tq) };
+}
+// move each vertex onto {dist = |d|} on the right side; near a crease the closest point can jump to the other side,
+// so a vertex keeps its grid position when the move would be larger than maxMove
+function projectOffset(X, T, d, Y, P, G, maxMove, R, TURN = 0.7, RIDGE = 0.9, CLEAN = 3){
+ const { box, kid, ord } = P, D = Math.abs(d), o = new Float64Array(4), best = new Float64Array(4), pn = new Float64Array(3), stack = new Int32Array(256);
+ const { nx, ny, nz, h, mn, F } = G, sxy = nx*ny;
+ let bestF = -1;
+ const query = (px, py, pz) => {
+  // start from the triangle closest to the nearest grid point: a tight bound prunes most of the tree
+  const gi = Math.min(nx-1, Math.max(0, Math.round((px-mn[0])/h))), gj = Math.min(ny-1, Math.max(0, Math.round((py-mn[1])/h))), gk = Math.min(nz-1, Math.max(0, Math.round((pz-mn[2])/h)));
+  bestF = F[gi + nx*gj + sxy*gk];
+  closestTri(px, py, pz, X, T[3*bestF], T[3*bestF+1], T[3*bestF+2], best);
+  let bd = (best[0]-px)**2 + (best[1]-py)**2 + (best[2]-pz)**2, sp = 0; stack[sp++] = 0;
+  while (sp){
+   const id = stack[--sp], b6 = 6*id;
+   const dx = Math.max(box[b6]-px, 0, px-box[b6+3]), dy = Math.max(box[b6+1]-py, 0, py-box[b6+4]), dz = Math.max(box[b6+2]-pz, 0, pz-box[b6+5]);
+   if (dx*dx + dy*dy + dz*dz >= bd) continue;
+   const l = kid[2*id];
+   if (l < 0){
+    const s = -1 - l, e = s + kid[2*id+1];
+    for (let k=s; k<e; k++){
+     const f = ord[k]; closestTri(px, py, pz, X, T[3*f], T[3*f+1], T[3*f+2], o);
+     const e2 = (o[0]-px)**2 + (o[1]-py)**2 + (o[2]-pz)**2;
+     if (e2 < bd){ bd = e2; best[0] = o[0]; best[1] = o[1]; best[2] = o[2]; best[3] = o[3]; bestF = f; }
+    }
+   } else { stack[sp++] = kid[2*id+1]; stack[sp++] = l; }
+  }
+ };
+ const nv = Y.length/3, Y0 = Y.slice(), pt = new Float64Array(3);
+ // closest point of the offset surface to (x0, y0, z0), into pt
+ const proj = (x0, y0, z0) => {
+  let yx = x0, yy = y0, yz = z0;
+  for (let it=0; it<3; it++){
+   query(yx, yy, yz); pseudoNormal(P, T, bestF, best[3], pn);
+   let ux = yx-best[0], uy = yy-best[1], uz = yz-best[2]; const l = Math.hypot(ux, uy, uz);
+   if (l < 1e-9){ ux = pn[0]; uy = pn[1]; uz = pn[2]; } else { ux /= l; uy /= l; uz /= l; }
+   // wrong side of the surface for this sign of d: go to the other side
+   if (l < 1e-9 || ((yx-best[0])*pn[0] + (yy-best[1])*pn[1] + (yz-best[2])*pn[2])*d < 0){ if ((ux*pn[0]+uy*pn[1]+uz*pn[2])*d < 0){ ux = -ux; uy = -uy; uz = -uz; } }
+   const qx = best[0] + D*ux, qy = best[1] + D*uy, qz = best[2] + D*uz, mv = Math.hypot(qx-yx, qy-yy, qz-yz);
+   yx = qx; yy = qy; yz = qz;
+   if (mv < 1e-4*D) break;
+  }
+  pt[0] = yx; pt[1] = yy; pt[2] = yz; return Math.hypot(yx-x0, yy-y0, yz-z0);
+ };
+ for (let v=0; v<nv; v++) if (proj(Y[3*v], Y[3*v+1], Y[3*v+2]) < maxMove){ Y[3*v] = pt[0]; Y[3*v+1] = pt[1]; Y[3*v+2] = pt[2]; }
+ // Where the offset surface meets itself (a ridge: a part thinner than 2|d|, or a tip sharper than |d|), two
+ // neighbours can land on opposite sides of the ridge and fold their triangles over. Any triangle that turned by
+ // more than ~45° from its grid orientation gets its corners back on the grid, then those ridge vertices are
+ // relaxed along the ridge so it comes out as a clean line instead of a zigzag.
+ const Tn = R, nt = Tn.length/3, keep = new Uint8Array(nv), nrm = (A, f, out) => {
+  const a = 3*Tn[3*f], b = 3*Tn[3*f+1], c = 3*Tn[3*f+2];
+  const ux = A[b]-A[a], uy = A[b+1]-A[a+1], uz = A[b+2]-A[a+2], vx = A[c]-A[a], vy = A[c+1]-A[a+1], vz = A[c+2]-A[a+2];
+  out[0] = uy*vz-uz*vy; out[1] = uz*vx-ux*vz; out[2] = ux*vy-uy*vx; return Math.hypot(out[0], out[1], out[2]);
+ }, n0 = new Float64Array(3), n1 = new Float64Array(3);
+ for (let pass=0; pass<3; pass++){
+  let changed = 0;
+  for (let f=0; f<nt; f++){
+   const l0 = nrm(Y0, f, n0), l1 = nrm(Y, f, n1);
+   if (l0 > 0 && (l1 === 0 || (n0[0]*n1[0] + n0[1]*n1[1] + n0[2]*n1[2]) < TURN*l0*l1))
+    for (let k=0; k<3; k++){ const v = Tn[3*f+k]; if (!keep[v]){ keep[v] = 1; changed++; Y[3*v] = Y0[3*v]; Y[3*v+1] = Y0[3*v+1]; Y[3*v+2] = Y0[3*v+2]; } }
+  }
+  if (!changed) break;
+ }
+ // the ridge itself: corners of edges where the surface bends by more than ~25° are relaxed as well
+ const fnA = new Float64Array(3*nt), em = new Map(), nb = new Float64Array(3);
+ for (let f=0; f<nt; f++){ const l = nrm(Y, f, nb) || 1; fnA[3*f] = nb[0]/l; fnA[3*f+1] = nb[1]/l; fnA[3*f+2] = nb[2]/l; }
+ for (let f=0; f<nt; f++) for (let k=0; k<3; k++){
+  const a = Tn[3*f+k], b = Tn[3*f+(k+1)%3], key = a < b ? a*nv + b : b*nv + a, g = em.get(key);
+  if (g === undefined){ em.set(key, f); continue; }
+  if (fnA[3*f]*fnA[3*g] + fnA[3*f+1]*fnA[3*g+1] + fnA[3*f+2]*fnA[3*g+2] < RIDGE){ keep[a] = 1; keep[b] = 1; }
+ }
+ // relax the ridge vertices: a few umbrella steps towards their neighbours, the projected ones stay fixed
+ const acc = new Float64Array(3*nv), cnt = new Uint16Array(nv);
+ for (let it=0; it<4; it++){
+  acc.fill(0); cnt.fill(0);
+  for (let f=0; f<nt; f++) for (let k=0; k<3; k++){
+   const v = Tn[3*f+k]; if (!keep[v]) continue;
+   for (const w of [Tn[3*f+(k+1)%3], Tn[3*f+(k+2)%3]]){ acc[3*v] += Y[3*w]; acc[3*v+1] += Y[3*w+1]; acc[3*v+2] += Y[3*w+2]; cnt[v]++; }
+  }
+  for (let v=0; v<nv; v++) if (keep[v] && cnt[v]){ const c = cnt[v]; Y[3*v] = 0.5*Y[3*v] + 0.5*acc[3*v]/c; Y[3*v+1] = 0.5*Y[3*v+1] + 0.5*acc[3*v+1]/c; Y[3*v+2] = 0.5*Y[3*v+2] + 0.5*acc[3*v+2]/c; }
+ }
+ // Clean mesh: a surface net splits each grid quad along an arbitrary diagonal and spaces vertices unevenly.
+ // A few rounds of edge flips (Delaunay on the surface, never folding) and tangential smoothing, each vertex
+ // projected back onto the offset surface, give even, well-shaped triangles.
+ const vn = new Float64Array(3*nv), ang = (a, b, c) => { // angle at a in triangle (a, b, c)
+  const ux = Y[3*b]-Y[3*a], uy = Y[3*b+1]-Y[3*a+1], uz = Y[3*b+2]-Y[3*a+2], vx = Y[3*c]-Y[3*a], vy = Y[3*c+1]-Y[3*a+1], vz = Y[3*c+2]-Y[3*a+2];
+  return Math.atan2(Math.hypot(uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx), ux*vx+uy*vy+uz*vz);
+ }, tri = (a, b, c, o) => { const ux = Y[3*b]-Y[3*a], uy = Y[3*b+1]-Y[3*a+1], uz = Y[3*b+2]-Y[3*a+2], vx = Y[3*c]-Y[3*a], vy = Y[3*c+1]-Y[3*a+1], vz = Y[3*c+2]-Y[3*a+2]; o[0] = uy*vz-uz*vy; o[1] = uz*vx-ux*vz; o[2] = ux*vy-uy*vx; };
+ const t0 = new Float64Array(3), t1 = new Float64Array(3), t2 = new Float64Array(3), t3 = new Float64Array(3);
+ for (let round=0; round<CLEAN; round++){
+  for (let pass=0; pass<2; pass++){
+   const E = new Map(), used = new Uint8Array(nt), twin = new Int32Array(3*nt).fill(-1); let flipped = 0;
+   for (let he=0; he<3*nt; he++){
+    const f = (he/3) | 0, k = he % 3, a = Tn[he], b = Tn[3*f+(k+1)%3], key = a < b ? a*nv + b : b*nv + a, o = E.get(key);
+    if (o === undefined) E.set(key, he); else { twin[he] = o; twin[o] = he; }
+   }
+   for (let e1=0; e1<3*nt; e1++){
+    const e2 = twin[e1]; if (e2 < e1) continue;
+    const f1 = (e1/3) | 0, k1 = e1 % 3, f2 = (e2/3) | 0, k2 = e2 % 3;
+    if (used[f1] || used[f2]) continue;
+    const a = Tn[3*f1+k1], b = Tn[3*f1+(k1+1)%3], c = Tn[3*f1+(k1+2)%3], dd = Tn[3*f2+(k2+2)%3];
+    if (c === dd || Tn[3*f2+k2] !== b || ang(c, a, b) + ang(dd, b, a) <= Math.PI + 1e-6) continue;
+    const kcd = c < dd ? c*nv + dd : dd*nv + c; if (E.has(kcd)) continue;
+    tri(a, b, c, t0); tri(b, a, dd, t1); tri(a, dd, c, t2); tri(dd, b, c, t3);
+    const mx = t0[0]+t1[0], my = t0[1]+t1[1], mz = t0[2]+t1[2], l0 = Math.hypot(t0[0], t0[1], t0[2]), l1 = Math.hypot(t1[0], t1[1], t1[2]);
+    // keep it nearly flat: the two triangles must agree within ~25°, and the new ones must not fold
+    if (t0[0]*t1[0] + t0[1]*t1[1] + t0[2]*t1[2] < 0.9*l0*l1) continue;
+    if (t2[0]*mx + t2[1]*my + t2[2]*mz <= 0 || t3[0]*mx + t3[1]*my + t3[2]*mz <= 0) continue;
+    Tn[3*f1] = a; Tn[3*f1+1] = dd; Tn[3*f1+2] = c; Tn[3*f2] = dd; Tn[3*f2+1] = b; Tn[3*f2+2] = c;
+    used[f1] = used[f2] = 1; E.set(kcd, 0); flipped++;
+   }
+   if (!flipped) break;
+  }
+  // tangential smoothing: towards the centroid of the neighbours, within the tangent plane, then back onto the surface
+  acc.fill(0); cnt.fill(0); vn.fill(0);
+  for (let f=0; f<nt; f++){
+   tri(Tn[3*f], Tn[3*f+1], Tn[3*f+2], t0);
+   for (let k=0; k<3; k++){
+    const v = Tn[3*f+k]; vn[3*v] += t0[0]; vn[3*v+1] += t0[1]; vn[3*v+2] += t0[2];
+    for (const w of [Tn[3*f+(k+1)%3], Tn[3*f+(k+2)%3]]){ acc[3*v] += Y[3*w]; acc[3*v+1] += Y[3*w+1]; acc[3*v+2] += Y[3*w+2]; cnt[v]++; }
+   }
+  }
+  for (let v=0; v<nv; v++){
+   if (keep[v] || !cnt[v]) continue;
+   const l = Math.hypot(vn[3*v], vn[3*v+1], vn[3*v+2]) || 1, nx = vn[3*v]/l, ny = vn[3*v+1]/l, nz = vn[3*v+2]/l;
+   let mx = acc[3*v]/cnt[v] - Y[3*v], my = acc[3*v+1]/cnt[v] - Y[3*v+1], mz = acc[3*v+2]/cnt[v] - Y[3*v+2];
+   const dn = mx*nx + my*ny + mz*nz; mx -= dn*nx; my -= dn*ny; mz -= dn*nz;
+   const x = Y[3*v] + 0.6*mx, y = Y[3*v+1] + 0.6*my, z = Y[3*v+2] + 0.6*mz;
+   if (proj(x, y, z) < 0.5*maxMove){ Y[3*v] = pt[0]; Y[3*v+1] = pt[1]; Y[3*v+2] = pt[2]; }
+  }
+ }
+}
+// everything for one request: the sister shapes at distances ds of the surface (X, T)
+function shadowJob(job){
+ const { X, T, ds, fast, h, pad } = job, P = surfNormals(X, T);
+ if (!fast) Object.assign(P, buildBVH(X, T));
+ const G = distGrid(X, T, P, pad, h), out = [], transfer = [];
+ for (const d of ds){
+  let R;
+  if (!fast && d < 0){
+   // shrinking: the exact set at distance |d| has sharp ridges where the shape is thinner than 2|d| (or a tip
+   // is sharper than |d|). Shrink a bit further, by |d| + r, then grow back by r: the ridges get a radius r of
+   // about three grid steps and the rest of the surface is unchanged (a morphological opening).
+   const r = Math.min(-d, 3*G.h), E = surfaceNet(G, d - r);
+   if (!E.X.length) R = E;
+   else {
+    projectOffset(X, T, d - r, E.X, P, G, 1.5*G.h, E.T, 0.7, 0.9, 0);
+    const P2 = Object.assign(surfNormals(E.X, E.T), buildBVH(E.X, E.T)), G2 = distGrid(E.X, E.T, P2, r + 0.05, G.h);
+    R = surfaceNet(G2, r); if (R.X.length) projectOffset(E.X, E.T, r, R.X, P2, G2, 1.5*G2.h, R.T);
+   }
+  } else {
+   R = surfaceNet(G, d);
+   if (!fast && R.X.length) projectOffset(X, T, d, R.X, P, G, 1.5*G.h, R.T);
+  }
+  out.push(R); transfer.push(R.X.buffer, R.T.buffer);
+ }
+ return { id: job.id, out, transfer };
 }
 
 /* ---------- retriangulation ----------
@@ -640,11 +789,19 @@ function delaunayFlips(T, X, passes = 6){
 }
 // spread of edge lengths on the deformed surface (coefficient of variation), to report the gain
 function edgeSpread(T, X){ let s = 0, s2 = 0, n = 0; for (let f=0; f<T.length; f+=3) for (let k=0;k<3;k++){ const l = Math.hypot(...sub(X, T[f+k], T[f+(k+1)%3])); s += l; s2 += l*l; n++; } const m = s/n; return Math.sqrt(Math.max(0, s2/n - m*m))/m; }
+// barycentric coordinates of a point p of triangle (a, b, c) (offsets into X)
+function baryOf(X, a, b, c, px, py, pz, out){
+ const ux = X[b]-X[a], uy = X[b+1]-X[a+1], uz = X[b+2]-X[a+2], vx = X[c]-X[a], vy = X[c+1]-X[a+1], vz = X[c+2]-X[a+2], wx = px-X[a], wy = py-X[a+1], wz = pz-X[a+2];
+ const uu = ux*ux+uy*uy+uz*uz, uv = ux*vx+uy*vy+uz*vz, vv = vx*vx+vy*vy+vz*vz, wu = wx*ux+wy*uy+wz*uz, wv = wx*vx+wy*vy+wz*vz, dn = uu*vv - uv*uv || 1e-30;
+ const s = Math.max(0, (vv*wu - uv*wv)/dn), t = Math.max(0, (uu*wv - uv*wu)/dn), k = Math.max(1, s + t);
+ out[1] = s/k; out[2] = t/k; out[0] = 1 - out[1] - out[2];
+}
+const o4 = new Float64Array(4);
 async function retriangulate(){
  const btn = $('retri'), F = fieldOf(S.points), V = base.length/3, tick = () => new Promise(r => setTimeout(r, 0));
- const fwd = R => { const X = new Float32Array(R.length); for (let k=0;k<R.length;k+=3) warpPoint(F, 8, R[k], R[k+1], R[k+2], X, k); return X; };
- const back = X => { const R = new Float32Array(X.length); for (let k=0;k<X.length;k+=3){ warpPoint(F, 8, X[k], X[k+1], X[k+2], R, k, -1); const l = Math.hypot(R[k], R[k+1], R[k+2]) || 1; R[k] /= l; R[k+1] /= l; R[k+2] /= l; } return R; };
- btn.disabled = true; $('lvl').disabled = true;
+ const Bf = BASES[S.base].f, Bi = BASES[S.base].inv;
+ const fwd = R => { const X = new Float32Array(R.length); for (let k=0;k<R.length;k+=3){ Bf(R[k], R[k+1], R[k+2], X, k); warpPoint(F, 4, X[k], X[k+1], X[k+2], X, k); } return X; };
+ btn.disabled = true; $('lvl').disabled = $('lvlN').disabled = true;
  try {
   const idx = geom.index.array, before = edgeSpread(idx, out), nf = idx.length/3, cdf = new Float64Array(nf);
   for (let f=0, acc=0; f<nf; f++){ acc += Math.hypot(...cross(sub(out, idx[3*f+1], idx[3*f]), sub(out, idx[3*f+2], idx[3*f]))); cdf[f] = acc; }
@@ -655,7 +812,7 @@ async function retriangulate(){
    const t = (i + rnd())/V*cdf[nf-1]; let lo = 0, hi = nf-1; while (lo < hi){ const m = (lo+hi) >> 1; if (cdf[m] < t) lo = m+1; else hi = m; }
    let u = rnd(), v = rnd(); if (u + v > 1){ u = 1-u; v = 1-v; }
    const [a, b, c] = [idx[3*lo], idx[3*lo+1], idx[3*lo+2]];
-   const p = [0,1,2].map(j => (1-u-v)*base[3*a+j] + u*base[3*b+j] + v*base[3*c+j]), l = Math.hypot(...p);
+   const p = [0,1,2].map(j => (1-u-v)*sph[3*a+j] + u*sph[3*b+j] + v*sph[3*c+j]), l = Math.hypot(...p);
    R.set(p.map(x => x/l), 3*i);
   }
   const iters = V > 50000 ? 5 : 10; let T, X;
@@ -667,62 +824,118 @@ async function retriangulate(){
     const a = T[f], b = T[f+1], c = T[f+2], A = Math.hypot(...cross(sub(X, b, a), sub(X, c, a)));
     for (const v of [a, b, c]){ for (let j=0;j<3;j++) acc[4*v+j] += A*(X[3*a+j] + X[3*b+j] + X[3*c+j])/3; acc[4*v+3] += A; }
    }
-   const Xn = new Float32Array(3*n); for (let v=0; v<n; v++) for (let j=0;j<3;j++) Xn[3*v+j] = acc[4*v+3] > 0 ? acc[4*v+j]/acc[4*v+3] : X[3*v+j];
-   R = back(Xn);
+   // the new spot of each vertex is the centroid of its ring on the deformed surface. It is carried back to the
+   // sphere through the mesh itself (closest point on one of its triangles, same barycentric coordinates on the
+   // sphere) rather than through φ⁻¹: the flow run backwards from a point slightly off the surface drifts badly
+   // where the surface is stretched, as on a pulled protuberance.
+   const ring = new Int32Array(T.length), start = new Int32Array(n+1);
+   for (let k=0;k<T.length;k++) start[T[k]+1]++;
+   for (let v=0; v<n; v++) start[v+1] += start[v];
+   const fill = start.slice(0, n); for (let k=0;k<T.length;k++) ring[fill[T[k]]++] = (k/3) | 0;
+   const Rn = new Float32Array(3*n), bc = new Float64Array(3);
+   for (let v=0; v<n; v++){
+    if (!(acc[4*v+3] > 0)){ Rn.set(R.subarray(3*v, 3*v+3), 3*v); continue; }
+    const cx = acc[4*v]/acc[4*v+3], cy = acc[4*v+1]/acc[4*v+3], cz = acc[4*v+2]/acc[4*v+3];
+    let bd = Infinity, bf = -1, b0 = 0, b1 = 0, b2 = 0;
+    for (let r=start[v]; r<start[v+1]; r++){
+     const f = ring[r], a = 3*T[3*f], b = 3*T[3*f+1], c = 3*T[3*f+2];
+     closestTri(cx, cy, cz, X, T[3*f], T[3*f+1], T[3*f+2], o4);
+     const e2 = (o4[0]-cx)**2 + (o4[1]-cy)**2 + (o4[2]-cz)**2;
+     if (e2 < bd){ bd = e2; bf = f; baryOf(X, a, b, c, o4[0], o4[1], o4[2], bc); b0 = bc[0]; b1 = bc[1]; b2 = bc[2]; }
+    }
+    const a = 3*T[3*bf], b = 3*T[3*bf+1], c = 3*T[3*bf+2];
+    const x = b0*R[a] + b1*R[b] + b2*R[c], y = b0*R[a+1] + b1*R[b+1] + b2*R[c+1], z = b0*R[a+2] + b1*R[b+2] + b2*R[c+2], l = Math.hypot(x, y, z) || 1;
+    Rn[3*v] = x/l; Rn[3*v+1] = y/l; Rn[3*v+2] = z/l;
+   }
+   R = Rn;
   }
   ({ R, T } = hullOf(R)); X = fwd(R); T = delaunayFlips(T, X);
-  base = R; out = new Float32Array(R.length);
+  sph = R; base = mapB(S.base, R); out = new Float32Array(R.length);
   setMesh(T);
   dirty = true; update();
   const after = edgeSpread(T, out);
-  $('lvlO').textContent = `custom · ${(R.length/3).toLocaleString()}`;
+  $('lvlN').value = ''; $('lvlO').textContent = `custom · ${(R.length/3).toLocaleString()} vertices`;
   $('retriN').textContent = `Edge lengths now vary by ${(100*after).toFixed(0)}% (were ${(100*before).toFixed(0)}%).`;
  } catch (err){ console.error(err); toast('Retriangulation failed: ' + err.message); }
- btn.disabled = false; $('lvl').disabled = false;
+ btn.disabled = false; $('lvl').disabled = $('lvlN').disabled = false;
 }
 $('retri').onclick = () => { count('retriangulate'); retriangulate(); };
 
 /* ---------- left side: shape ---------- */
 const fmtBg = v => v < 0.01 ? v.toFixed(4) : v.toFixed(v < 1 ? 3 : 2);
 function syncUI(){
- $('bg').value = Math.log10(S.bg); $('bgO').textContent = fmtBg(S.bg);
- $('sig').value = S.sigma; $('sigO').textContent = S.sigma.toFixed(2);
+ $('bg').value = Math.log10(S.bg); $('bgO').value = fmtBg(S.bg);
+ $('sig').value = S.sigma; $('sigO').value = S.sigma.toFixed(2);
  selFields();
 }
-$('lvl').addEventListener('input', () => { $('lvlO').textContent = `${$('lvl').value} · ${(10*4**$('lvl').value+2).toLocaleString()} vertices`; });
+$('lvl').addEventListener('input', () => { $('lvlN').value = $('lvl').value; $('lvlO').textContent = `${(10*4**$('lvl').value+2).toLocaleString()} vertices`; });
+// every slider has a number field: typing a value (Enter or leaving the field) moves the slider and applies it
+const typed = (id, el, map = v => v, exact) => $(id).addEventListener('change', () => {
+ const r = $(el), v = +$(id).value; if (!Number.isFinite(v) || $(id).value === '') return r.dispatchEvent(new Event('input'));
+ const c = Math.max(+$(id).min, Math.min(+$(id).max, v));
+ r.value = map(c); r.dispatchEvent(new Event('input')); exact?.(c); r.dispatchEvent(new Event('change'));
+});
+// w₀ is on a log slider: keep the exact typed value rather than the slider's rounded one
+typed('lvlN', 'lvl', Math.round); typed('bgO', 'bg', Math.log10, v => { S.bg = v; $('bgO').value = fmtBg(v); }); typed('sigO', 'sig'); typed('psigO', 'psig');
 $('lvl').addEventListener('change', () => { S.level = +$('lvl').value; rebuild(); });
-$('bg').addEventListener('input', () => { S.bg = 10**+$('bg').value; $('bgO').textContent = fmtBg(S.bg); dirty = true; });
+// a new initial shape: same mesh on the sphere, mapped through the new B; each control point's rest centre is
+// carried over to the same spot of the new surface (handles and matrices are kept)
+function setBase(name, remap = true){
+ if (remap){ const o = new Float32Array(3); for (const p of S.points){ BASES[S.base].inv(...p.c, o, 0); const l = Math.hypot(...o) || 1; BASES[name].f(o[0]/l, o[1]/l, o[2]/l, o, 0); p.c = [...o]; } }
+ S.base = name; base = mapB(name, sph); $('baseSel').value = name; dirty = true;
+}
+$('baseSel').addEventListener('change', () => { setBase($('baseSel').value); count('base-' + S.base); commit(); setTimeout(selFields); });
+$('bg').addEventListener('input', () => { S.bg = 10**+$('bg').value; $('bgO').value = fmtBg(S.bg); dirty = true; });
 $('bg').addEventListener('change', commit);
-$('sig').addEventListener('input', () => { S.sigma = +$('sig').value; $('sigO').textContent = S.sigma.toFixed(2); });
-$('edges').addEventListener('input', () => { edges.visible = $('edges').checked; });
+$('sig').addEventListener('input', () => { S.sigma = +$('sig').value; $('sigO').value = S.sigma.toFixed(2); });
+$('alpha').addEventListener('input', () => { S.alpha = +$('alpha').value; $('alphaN').value = S.alpha.toFixed(2); setLooks(); dirty = true; });
+$('alpha').addEventListener('change', commit);
+typed('alphaN', 'alpha');
+$('edges').addEventListener('input', () => { edges.visible = $('edges').checked; setLooks(); dirty = true; });
 
-/* ---------- shadow shapes ---------- */
+/* ---------- sister shapes ---------- */
 // the key says what a shape was computed from: the main shape's deformation, its distance, quick or exact
 const deformKey = () => meshId + '|' + S.bg + '|' + JSON.stringify(S.points.map(p => [p.c, p.t, p.A, p.sigma]));
 function newShapeGeom(m){ m.userData.key = ''; }
 function setShapeGeom(m, R){
  const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(R.T, 1)); g.setAttribute('position', new THREE.BufferAttribute(R.X, 3));
- g.computeVertexNormals(); g.computeBoundingSphere(); m.geometry.dispose(); m.geometry = g;
+ g.computeVertexNormals(); g.computeBoundingSphere(); m.geometry.dispose(); m.geometry = g; if (m.userData.wire){ m.userData.wire.geometry = g; m.userData.pre.geometry = g; }
 }
+// opacity: set by the user, else nearly solid inside the main shape and a faint veil outside
+const shapeOpacity = sh => Number.isFinite(sh.op) ? sh.op : sh.d < 0 ? 0.85 : 0.22;
 const eyeSvg = on => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>${on ? '<circle cx="12" cy="12" r="3"/>' : '<path d="M4 4l16 16"/>'}</svg>`;
 let sliding = false;
 function syncShapes(){
  while (offMeshes.length < S.shapes.length){
   const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ roughness: 0.6, transparent: true, opacity: 0.32, depthWrite: false }));
+  const wire = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: 0x2b1338, wireframe: true, transparent: true, opacity: 0.2, depthWrite: false }));
+  // a depth-only copy drawn just before the see-through surface: only the side facing the camera (and its edges)
+  // shows, instead of the front and back layers of the surface and its wireframe on top of each other
+  const pre = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+  m.material.polygonOffset = true; m.material.polygonOffsetFactor = 1; m.material.polygonOffsetUnits = 1;
+  m.add(wire, pre); m.userData.wire = wire; m.userData.pre = pre;
   newShapeGeom(m); scene.add(m); offMeshes.push(m);
  }
- while (offMeshes.length > S.shapes.length){ const m = offMeshes.pop(); scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
+ while (offMeshes.length > S.shapes.length){ const m = offMeshes.pop(); scene.remove(m); m.geometry.dispose(); m.material.dispose(); m.userData.wire.material.dispose(); m.userData.pre.material.dispose(); }
  S.shapes.forEach((sh, i) => offMeshes[i].material.color.setHex(SHAPE_COLORS[i % SHAPE_COLORS.length]));
  const fmt = d => (d > 0 ? '+' : '') + d.toFixed(2);
  $('shapes').replaceChildren(...S.shapes.map((sh, i) => {
   const r = document.createElement('div'); r.className = 'srow';
-  r.innerHTML = `<span class="sw" style="background:#${SHAPE_COLORS[i % SHAPE_COLORS.length].toString(16).padStart(6, '0')}"></span>
-   <span class="lab">Distance</span>
-   <input class="num" type="number" step="0.01" min="-1" max="2" value="${sh.d}" aria-label="Distance of shadow ${i+1}" title="Distance from the main shape: + grows, − shrinks">
-   <button class="eye" aria-pressed="${sh.show}" aria-label="Show shadow ${i+1}" title="Show / hide">${eyeSvg(sh.show)}</button>
-   <button class="del" title="Remove this shadow" aria-label="Remove shadow ${i+1}">✕</button>
-   <input type="range" min="-1" max="1" step="0.01" value="${sh.d}" aria-label="Distance of shadow ${i+1}">`;
-  const [num, sl] = r.querySelectorAll('input'), eye = r.querySelector('.eye');
+  const al = Math.round(100*shapeOpacity(sh))/100;
+  r.innerHTML = `<div class="ln"><span class="sw" style="background:#${SHAPE_COLORS[i % SHAPE_COLORS.length].toString(16).padStart(6, '0')}"></span>
+   <span class="lab" title="Distance from the main shape: + grows, − shrinks">d</span>
+   <input class="num" type="number" step="0.01" min="-1" max="2" value="${sh.d}" aria-label="Distance of sister ${i+1}" title="Distance from the main shape: + grows, − shrinks">
+   <input class="dsl" type="range" min="-1" max="1" step="0.01" value="${sh.d}" aria-label="Distance of sister ${i+1}"></div>
+   <div class="ln"><span class="lab" title="Alpha: 1 solid, 0 invisible">alpha</span>
+   <input class="num tn" type="number" step="0.01" min="0" max="1" value="${al}" aria-label="Alpha of sister ${i+1}" title="1 solid, 0 invisible">
+   <input class="tsl" type="range" min="0" max="1" step="0.01" value="${al}" aria-label="Alpha of sister ${i+1}" title="Alpha: left invisible, right solid">
+   <button class="eye" aria-pressed="${sh.show}" aria-label="Show sister ${i+1}" title="Show / hide">${eyeSvg(sh.show)}</button>
+   <button class="del" title="Remove this sister" aria-label="Remove sister ${i+1}">✕</button></div>`;
+  const num = r.querySelector('.num'), sl = r.querySelector('.dsl'), tsl = r.querySelector('.tsl'), eye = r.querySelector('.eye');
+  const tn = r.querySelector('.tn');
+  tsl.oninput = () => { sh.op = +tsl.value; tn.value = tsl.value; setLooks(); dirty = true; };
+  tn.onchange = () => { const v = Math.max(0, Math.min(1, +tn.value || 0)); tn.value = tsl.value = sh.op = v; setLooks(); commit(); dirty = true; };
+  tsl.onchange = () => { commit(); };
   const clamp = v => Math.max(-1, Math.min(2, Math.round(1000*(+v || 0))/1000));
   num.onchange = () => { num.value = sh.d = clamp(num.value); sl.value = sh.d; sliding = false; syncShapes(); commit(); dirty = true; };
   // while sliding: coarse preview; on release: exact surface
@@ -733,45 +946,79 @@ function syncShapes(){
   return r;
  }));
  const w = $('eWhich'), keep = w.value;
- w.replaceChildren(new Option('Main shape', '-1'), ...S.shapes.map((sh, i) => new Option(`Shadow ${i+1} (${fmt(sh.d)})`, String(i))));
+ w.replaceChildren(new Option('Main shape', '-1'), ...S.shapes.map((sh, i) => new Option(`Sister ${i+1} (${fmt(sh.d)})`, String(i))));
  w.value = +keep < S.shapes.length ? keep : '-1';
  $('addShape').disabled = S.shapes.length >= SHAPE_COLORS.length;
  dirty = true;
 }
-// recompute the shapes whose key changed: a coarse grid while dragging, a fine grid plus exact projection otherwise
-let gridCache = { key: '' };
-function updateShapes(all = false){
- if (!S.shapes.length){ setLooks(); return; }
- const idx = geom.index.array, fast = dragging || sliding, pad = Math.max(0, ...S.shapes.map(sh => sh.d)) + 0.05;
- const dk = deformKey() + (fast ? '|q' : '|x') + '|' + pad;
+// recompute the shapes whose key changed, in a worker: a coarse grid while dragging, a fine grid plus exact
+// projection otherwise. One request at a time; while one runs, the newest state waits and goes next.
+let shadowWorker = null, wBusy = false, wAgain = false, wSeq = 0;
+try {
+ const src = [surfNormals, pseudoNormal, buildBVH, closestTri, distGrid, surfaceNet, projectOffset, shadowJob].map(String).join('\n')
+  + '\nonmessage = e => { const r = shadowJob(e.data); postMessage({ id: r.id, out: r.out }, r.transfer); };';
+ shadowWorker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+ shadowWorker.onerror = () => { shadowWorker = null; wBusy = false; dirty = true; };
+} catch { shadowWorker = null; }
+let wJob = null;
+function shadowRequest(all){
+ const fast = dragging || sliding, pad = Math.max(0, ...S.shapes.map(sh => sh.d)) + 0.05;
+ const dk = deformKey() + (fast ? '|q' : '|x') + '|' + pad, want = [];
  S.shapes.forEach((sh, i) => {
-  const m = offMeshes[i], key = dk + '|' + sh.d;
-  m.visible = sh.show && sh.d !== 0;
-  if (m.userData.key === key || !(sh.show || all)) return;
-  if (gridCache.key !== dk){
-   // grid step chosen so the shadow shapes get about the same vertex density as the main one
-   let area = 0; for (let f=0; f<idx.length; f+=3) area += Math.hypot(...cross(sub(out, idx[f+1], idx[f]), sub(out, idx[f+2], idx[f])))/2;
-   const h = Math.sqrt(1.7*area/(out.length/3)) * (fast ? 2.5 : 1);
-   const P = offsetPrep(out, idx);
-   gridCache = { key: dk, P, G: distGrid(out, idx, P, pad, h) };
-  }
-  const { P, G } = gridCache, R = surfaceNet(G, sh.d);
-  if (!fast && R.X.length) projectOffset(out, idx, sh.d, R.X, P, 1.5*G.h);
-  setShapeGeom(m, R); m.userData.key = key; m.userData.empty = !R.X.length;
+  const m = offMeshes[i]; m.visible = sh.show && sh.d !== 0;
+  if (m.userData.key !== dk + '|' + sh.d && (sh.show || all) && sh.d !== 0) want.push(i);
  });
+ if (!want.length) return null;
+ // grid step chosen so the sister shapes get about the same vertex density as the main one
+ const idx = geom.index.array; let area = 0;
+ for (let f=0; f<idx.length; f+=3){ const a = 3*idx[f], b = 3*idx[f+1], c = 3*idx[f+2];
+  const ux = out[b]-out[a], uy = out[b+1]-out[a+1], uz = out[b+2]-out[a+2], vx = out[c]-out[a], vy = out[c+1]-out[a+1], vz = out[c+2]-out[a+2];
+  area += Math.hypot(uy*vz-uz*vy, uz*vx-ux*vz, ux*vy-uy*vx)/2; }
+ // at most about 25k vertices per sister, so fine main meshes do not make the sisters slow
+ const h = Math.max(Math.sqrt(1.7*area/(out.length/3)), Math.sqrt(1.7*area/25000)) * (fast ? 2 : 1);
+ return { id: ++wSeq, X: out.slice(), T: idx.slice(), ds: want.map(i => S.shapes[i].d), fast, h, pad, idxs: want, keys: want.map(i => dk + '|' + S.shapes[i].d), meshId };
+}
+function applyShadows(job, res){
+ if (job.meshId !== meshId) return;
+ job.idxs.forEach((i, n) => {
+  const m = offMeshes[i]; if (!m || !S.shapes[i]) return;
+  setShapeGeom(m, res.out[n]); m.userData.key = job.keys[n]; m.userData.empty = !res.out[n].X.length;
+ });
+}
+function updateShapes(all = false){
  setLooks();
+ if (!S.shapes.length) return;
+ if (!shadowWorker || all){
+  // no worker (or an export that needs the result now): compute here
+  const job = shadowRequest(all); if (!job) return;
+  applyShadows(job, shadowJob(job)); return;
+ }
+ if (wBusy){ wAgain = true; return; }
+ const job = shadowRequest(false); if (!job) return;
+ wBusy = true; wJob = job;
+ shadowWorker.onmessage = e => {
+  wBusy = false; if (e.data.id === wJob.id) applyShadows(wJob, e.data);
+  if (wAgain){ wAgain = false; updateShapes(); }
+ };
+ const { X, T, ds, fast, h, pad, id } = job;
+ shadowWorker.postMessage({ X, T, ds, fast, h, pad, id }, [X.buffer, T.buffer]);
 }
 // nested see-through shells drawn inside out; the main shape goes see-through when a smaller shape is showing
 function setLooks(){
  // shapes inside the main one are nearly solid, the ones outside are faint veils
- S.shapes.forEach((sh, i) => { const m = offMeshes[i]; m.renderOrder = 10 + sh.d; m.material.opacity = sh.d < 0 ? 0.85 : 0.22; });
- const inner = S.shapes.some(sh => sh.show && sh.d < 0), m = mesh.material;
- if (m.transparent !== inner){ m.transparent = inner; m.opacity = inner ? 0.35 : 1; m.depthWrite = !inner; m.needsUpdate = true; }
- edges.material.opacity = inner ? 0.12 : 0.28;
+ S.shapes.forEach((sh, i) => { const m = offMeshes[i]; m.visible = sh.show && sh.d !== 0; m.renderOrder = 10 + sh.d; const o = shapeOpacity(sh); m.material.opacity = o; m.material.depthWrite = o > 0.97;
+  const w = m.userData.wire; w.visible = edges.visible; w.renderOrder = m.renderOrder + 0.001; m.userData.pre.renderOrder = m.renderOrder - 0.001; w.material.opacity = 0.25*Math.min(1, 0.3 + o); });
+ // main shape: its own alpha once set; until then solid, or see-through (0.35) while a sister inside it is shown
+ const inner = S.shapes.some(sh => sh.show && sh.d < 0), m = mesh.material, a = S.alpha ?? (inner ? 0.35 : 1), see = a < 0.999;
+ if (m.transparent !== see){ m.transparent = see; m.depthWrite = !see; m.needsUpdate = true; }
+ m.opacity = a; mesh.visible = a > 0.005; mainPre.visible = see && mesh.visible; mainPre.renderOrder = 9.999; edges.renderOrder = 10.001;
+ edges.material.opacity = 0.28*Math.min(1, 0.3 + a);
+ if (document.activeElement !== $('alphaN')) $('alphaN').value = a.toFixed(2);
+ if (document.activeElement !== $('alpha')) $('alpha').value = a;
  mesh.renderOrder = 10;
 }
 $('addShape').onclick = () => {
- count('add-shadow');
+ count('add-sister');
  const ds = S.shapes.map(sh => sh.d), d = ds.length ? Math.min(2, Math.round(100*(Math.max(...ds) + 0.2))/100) : 0.2;
  S.shapes.push({ d, show: true }); syncShapes(); commit();
 };
@@ -784,11 +1031,11 @@ const fmt = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(3);
 $('mat').innerHTML = [0,1,2].map(r => [0,1,2,3].map(c => (c === 3 ? '<i></i>' : '') + `<input id="m${r}${c}" class="${c === 3 ? 't' : ''}" inputmode="decimal" aria-label="row ${r+1}, column ${c+1}">`).join('')).join('') + '<span>0</span><span>0</span><span>0</span><i></i><span>1</span>';
 function selFields(){
  const p = S.points[sel]; if (!p) return;
- $('psig').value = p.sigma; $('psigO').textContent = p.sigma.toFixed(2);
+ $('psig').value = p.sigma; $('psigO').value = p.sigma.toFixed(2);
  for (let r=0;r<3;r++) for (let c=0;c<4;c++){ const el = $(`m${r}${c}`); if (document.activeElement !== el) el.value = fmt(c < 3 ? p.A[3*r+c] : p.t[r] - p.c[r]); }
  $('mInfo').textContent = `det A = ${det(p.A).toFixed(3)} · σ ${p.sigma.toFixed(2)}`;
 }
-$('psig').addEventListener('input', () => { const p = S.points[sel]; if (!p) return; p.sigma = +$('psig').value; $('psigO').textContent = p.sigma.toFixed(2); dirty = true; selFields(); });
+$('psig').addEventListener('input', () => { const p = S.points[sel]; if (!p) return; p.sigma = +$('psig').value; $('psigO').value = p.sigma.toFixed(2); dirty = true; selFields(); });
 $('psig').addEventListener('change', commit);
 for (let r=0;r<3;r++) for (let c=0;c<4;c++){
  const el = $(`m${r}${c}`);
@@ -914,10 +1161,10 @@ ${O.join(' ')}
   $('eMesh').onclick = () => {
    const i = +$('eWhich').value;
    if (i < 0) src = { X: out, N: geom.attributes.normal.array, idx: geom.index.array, name: 'potatoid' };
-   else { updateShapes(true); const m = offMeshes[i], g = m.geometry, d = S.shapes[i].d; if (m.userData.empty) return toast(`Shadow ${i+1} is empty: the shape is thinner than ${2*Math.abs(d)} everywhere`); src = { X: g.attributes.position.array, N: g.attributes.normal.array, idx: g.index.array, name: `potatoid_offset${d > 0 ? '+' : ''}${d}` }; }
+   else { updateShapes(true); const m = offMeshes[i], g = m.geometry, d = S.shapes[i].d; if (m.userData.empty) return toast(`Sister ${i+1} is empty: the shape is thinner than ${2*Math.abs(d)} everywhere`); src = { X: g.attributes.position.array, N: g.attributes.normal.array, idx: g.index.array, name: `potatoid_sister${d > 0 ? '+' : ''}${d}` }; }
    count('export-' + sel.value); EXP[sel.value]();
  }; }
-$('eJson').onclick = () => (count('save-points'), save('potatoid.json', new Blob([JSON.stringify({ format: 'potatoid/3', level: S.level, bg: S.bg, shapes: S.shapes, points: S.points }, null, 1)], { type: 'application/json' })));
+$('eJson').onclick = () => (count('save-points'), save('potatoid.json', new Blob([JSON.stringify({ format: 'potatoid/3', level: S.level, base: S.base, alpha: S.alpha, bg: S.bg, shapes: S.shapes, points: S.points }, null, 1)], { type: 'application/json' })));
 $('eLoad').onclick = () => $('fLoad').click();
 $('fLoad').onchange = async e => {
  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -929,8 +1176,10 @@ $('fLoad').onchange = async e => {
   count('open-points');
   S.points = d.points.filter(ok).map(p => ({ c: p.c, t: p.t, home: arr(p.home, 3) ? p.home : p.t.slice(), A: arr(p.A, 9) ? p.A : rotScale(p.q, p.s), sigma: p.sigma })).filter(p => validA(p.A));
   if (d.bg > 0) S.bg = d.bg;
-  S.shapes = (Array.isArray(d.shapes) ? d.shapes : Number.isFinite(d.offset) && d.offset ? [{ d: d.offset, show: true }] : []).filter(sh => Number.isFinite(sh?.d)).slice(0, SHAPE_COLORS.length).map(sh => ({ d: Math.max(-1, Math.min(2, sh.d)), show: sh.show !== false }));
+  S.shapes = (Array.isArray(d.shapes) ? d.shapes : Number.isFinite(d.offset) && d.offset ? [{ d: d.offset, show: true }] : []).filter(sh => Number.isFinite(sh?.d)).slice(0, SHAPE_COLORS.length).map(sh => ({ d: Math.max(-1, Math.min(2, sh.d)), show: sh.show !== false, ...(Number.isFinite(sh.op) ? { op: Math.max(0, Math.min(1, sh.op)) } : {}) }));
   if (Number.isInteger(d.level) && d.level >= 0 && d.level <= 7 && d.level !== S.level){ S.level = d.level; $('lvl').value = d.level; rebuild(); }
+  const nb = BASES[d.base] ? d.base : 'sphere'; if (nb !== S.base) setBase(nb, false);
+  S.alpha = Number.isFinite(d.alpha) ? Math.max(0, Math.min(1, d.alpha)) : null;
   syncUI(); syncShapes(); select(-1); commit(); toast(d.layers?.length ? `Opened ${f.name} (baked layers are not supported and were skipped)` : `Opened ${f.name}`);
  } catch (err){ toast('Could not open: ' + err.message); }
 };
@@ -945,7 +1194,7 @@ function resize(){ const w = view.clientWidth, h = view.clientHeight; renderer.s
 const ro = new ResizeObserver(resize); ro.observe(view);
 rebuild(); syncShapes(); select(-1); commit(); resize();
 renderer.setAnimationLoop(() => { if (dirty) update(); orbit.update(); renderer.render(scene, camera); });
-window.__potatoid = { _off: { offsetPrep, distGrid, surfaceNet, projectOffset, icosphere }, update: () => update(), S, select, add: hit => addPoint(hit), ms: () => ms, out: () => out, shapes: () => offMeshes, idx: () => geom.index.array, camera, THREE };
+window.__potatoid = { mesh, edges, worker: () => !!shadowWorker, _warp: { fieldOf, warpPoint, base: () => base }, _drag: v => { dragging = v; }, _off: { surfNormals, buildBVH, distGrid, surfaceNet, projectOffset, shadowJob, icosphere }, update: () => update(), S, select, add: hit => addPoint(hit), ms: () => ms, out: () => out, shapes: () => offMeshes, idx: () => geom.index.array, camera, THREE };
 }
 </script>
 </body>
